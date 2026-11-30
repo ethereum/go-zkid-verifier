@@ -32,10 +32,7 @@ var RequiredKeys = []string{
 	"user_sig_rs2048_verifying.key",
 }
 
-// expectedSHA256 pins each key's hex SHA-256. Empty string disables verification
-// for that key. releaseURL is a moving "latest" tag; when upstream rotates keys,
-// these hashes must be bumped in the same commit, and deployed caches must be
-// cleared (or rely on the verifyFile mismatch path) to pick up the new release.
+// Keys come from the immutable v2.0.0 release and are pinned by SHA-256; a new release needs new pins.
 var expectedSHA256 = map[string]string{
 	"cert_chain_rs2048_verifying.key": "13fffbc42790b629cafcd0089a19367cad293435819c03735161085403e0cf9a",
 	"cert_chain_rs4096_verifying.key": "1eb2a079c61c13359112312ca88e7720255702805a8d046586e8360772a7bfe5",
