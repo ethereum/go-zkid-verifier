@@ -228,3 +228,66 @@ func TestParseCurrentTimeRejects(t *testing.T) {
 		}
 	}
 }
+
+func TestParseCurrentTimeBoundaries(t *testing.T) {
+	// YY is always read as 20YY: UTCTime's 1950..1999 reading does not apply.
+	for in, want := range map[string]time.Time{
+		"991231235959":   time.Date(2099, 12, 31, 23, 59, 59, 0, time.UTC),
+		"500101000000":   time.Date(2050, 1, 1, 0, 0, 0, 0, time.UTC),
+		"280229120000":   time.Date(2028, 2, 29, 12, 0, 0, 0, time.UTC), // leap day
+		"261130000000":   time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC),
+		"0X3ccb9dd3b7":   time.Date(2026, 11, 14, 15, 59, 59, 0, time.UTC),
+		"00261114155959": time.Date(2026, 11, 14, 15, 59, 59, 0, time.UTC),
+	} {
+		got, err := ParseCurrentTime(in)
+		if err != nil {
+			t.Errorf("ParseCurrentTime(%q): %v", in, err)
+			continue
+		}
+		if !got.Equal(want) {
+			t.Errorf("ParseCurrentTime(%q) = %s, want %s", in, got, want)
+		}
+	}
+}
+
+func TestParseCurrentTimeRejectsMalformed(t *testing.T) {
+	for name, in := range map[string]string{
+		"11 digits, month 61":       "26111415595",
+		"13 digits":                 "2611141559591",
+		"day 32":                    "261132155959",
+		"day 0":                     "261100155959",
+		"month 0":                   "260014155959",
+		"day 31 in a 30-day month":  "261131000000",
+		"29 Feb in a non-leap year": "270229000000",
+		"second 60":                 "261114155960",
+		"zero":                      "0",
+		"just above the maximum":    "991231235960",
+		"2^40":                      "1099511627776",
+		"2^40 as hex":               "0x10000000000",
+		"2^64":                      "18446744073709551616",
+		"non-digit":                 "26111415595x",
+		"embedded space":            "2611 14155959",
+		"underscore":                "261114_155959",
+		"decimal point":             "261114155959.0",
+		"exponent":                  "1e11",
+		"bare 0x":                   "0x",
+		"whitespace only":           "   ",
+		"negative hex":              "0x-1",
+	} {
+		if got, err := ParseCurrentTime(in); err == nil {
+			t.Errorf("%s: ParseCurrentTime(%q) = %s, want error", name, in, got)
+		}
+	}
+}
+
+// big.Int accepts a leading '+', so "+261114155959" decodes to the same value
+// as "261114155959". Harmless: the value is still range-checked and equal.
+func TestParseCurrentTimeAcceptsLeadingPlus(t *testing.T) {
+	got, err := ParseCurrentTime("+261114155959")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := time.Date(2026, 11, 14, 15, 59, 59, 0, time.UTC); !got.Equal(want) {
+		t.Errorf("got %s, want %s", got, want)
+	}
+}

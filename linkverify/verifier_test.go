@@ -301,3 +301,73 @@ func TestCheckCurrentTime_Malformed(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckCurrentTime_NonPositiveWindowUsesDefaults(t *testing.T) {
+	for name, v := range map[string]*Verifier{
+		"negative": {Logger: noopLogger{}, Now: fixedNow, CurrentTimeMaxAge: -time.Hour, CurrentTimeMaxAhead: -time.Hour},
+		"zero":     {Logger: noopLogger{}, Now: fixedNow},
+	} {
+		for in, want := range map[string]bool{
+			"261114115000": true,  // now - 10m
+			"261114114959": false, // now - 10m - 1s
+			"261115120000": true,  // now + 24h
+			"261115120001": false, // now + 24h + 1s
+		} {
+			outcome, err := v.checkCurrentTime(&verifier.ParsedInputs{CurrentTime: in})
+			if err != nil {
+				t.Fatalf("%s %s: %v", name, in, err)
+			}
+			if outcome.Match != want {
+				t.Errorf("%s window, %s: Match = %v, want %v", name, in, outcome.Match, want)
+			}
+		}
+	}
+}
+
+func TestCheckCurrentTime_ClockIsConvertedToUTC(t *testing.T) {
+	// 07:00 at UTC-5 is 12:00 UTC.
+	est := time.FixedZone("EST", -5*3600)
+	v := &Verifier{Logger: noopLogger{}, Now: func() time.Time { return time.Date(2026, 11, 14, 7, 0, 0, 0, est) }}
+	for in, want := range map[string]bool{
+		"261114115000": true,
+		"261114114959": false,
+		"261115120000": true,
+		"261115120001": false,
+	} {
+		outcome, err := v.checkCurrentTime(&verifier.ParsedInputs{CurrentTime: in})
+		if err != nil {
+			t.Fatalf("%s: %v", in, err)
+		}
+		if outcome.Match != want {
+			t.Errorf("%s: Match = %v, want %v", in, outcome.Match, want)
+		}
+	}
+}
+
+func TestCheckCurrentTime_SubSecondClock(t *testing.T) {
+	// The proof value has whole-second resolution; a clock half a second past
+	// the boundary pushes the oldest value out.
+	now := fixedNow().Add(500 * time.Millisecond)
+	v := &Verifier{Logger: noopLogger{}, Now: func() time.Time { return now }}
+	outcome, err := v.checkCurrentTime(&verifier.ParsedInputs{CurrentTime: "261114115000"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if outcome.Match {
+		t.Errorf("expected 11:50:00 to be too old at 12:00:00.5, got %+v", outcome)
+	}
+}
+
+func TestCheckCurrentTime_WindowBoundsReported(t *testing.T) {
+	v := &Verifier{Logger: noopLogger{}, Now: fixedNow}
+	outcome, err := v.checkCurrentTime(&verifier.ParsedInputs{CurrentTime: "261114120000"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := fixedNow().Add(-DefaultCurrentTimeMaxAge); !outcome.Earliest.Equal(want) {
+		t.Errorf("Earliest = %s, want %s", outcome.Earliest, want)
+	}
+	if want := fixedNow().Add(DefaultCurrentTimeMaxAhead); !outcome.Latest.Equal(want) {
+		t.Errorf("Latest = %s, want %s", outcome.Latest, want)
+	}
+}
