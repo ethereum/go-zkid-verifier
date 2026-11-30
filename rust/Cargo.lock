@@ -874,7 +874,7 @@ dependencies = [
 [[package]]
 name = "ecdsa-spartan2"
 version = "0.0.1"
-source = "git+https://github.com/iamreal-tw/zkID.git?rev=85b8156d65b2ed131c48f9c3f21566d00d2c1330#85b8156d65b2ed131c48f9c3f21566d00d2c1330"
+source = "git+https://github.com/ethereum/zkID.git?rev=6e114dc72fb332e41eb69f05068806dee760ad27#6e114dc72fb332e41eb69f05068806dee760ad27"
 dependencies = [
  "anyhow",
  "base64",
@@ -1996,7 +1996,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "openac-mobile-app"
 version = "0.1.0"
-source = "git+https://github.com/iamreal-tw/zkID.git?rev=85b8156d65b2ed131c48f9c3f21566d00d2c1330#85b8156d65b2ed131c48f9c3f21566d00d2c1330"
+source = "git+https://github.com/ethereum/zkID.git?rev=6e114dc72fb332e41eb69f05068806dee760ad27#6e114dc72fb332e41eb69f05068806dee760ad27"
 dependencies = [
  "anyhow",
  "bellpepper",
@@ -2975,7 +2975,7 @@ dependencies = [
 [[package]]
 name = "spartan2"
 version = "0.4.0"
-source = "git+https://github.com/0xVikasRushi/Spartan2.git?branch=openac-sdk#0578977f51cf0989dc90ec4fec5a951e5cec7fe8"
+source = "git+https://github.com/0xVikasRushi/Spartan2.git?rev=0578977f51cf0989dc90ec4fec5a951e5cec7fe8#0578977f51cf0989dc90ec4fec5a951e5cec7fe8"
 dependencies = [
  "bellpepper",
  "bellpepper-core",
@@ -4379,7 +4379,7 @@ dependencies = [
 [[package]]
 name = "zkid-input-builder"
 version = "0.1.0"
-source = "git+https://github.com/iamreal-tw/zkID.git?rev=85b8156d65b2ed131c48f9c3f21566d00d2c1330#85b8156d65b2ed131c48f9c3f21566d00d2c1330"
+source = "git+https://github.com/ethereum/zkID.git?rev=6e114dc72fb332e41eb69f05068806dee760ad27#6e114dc72fb332e41eb69f05068806dee760ad27"
 dependencies = [
  "base64",
  "der",

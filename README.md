@@ -1,8 +1,8 @@
 # go-zkid-verifier
 
-> **Fork note.** This branch tracks the [`validity-check` branch of iamreal-tw/zkID](https://github.com/iamreal-tw/zkID/tree/validity-check), whose cert-chain circuit takes one more public input, `currentTime`, and proves the certificate is inside its validity period at that time. Proofs and verifying keys from upstream `RSA-X.509-Cert` are not accepted here. The CI workflows still point at the upstream release and have not been adapted.
+> Verifies proofs and verifying keys from the zkID [`RSA-X.509-Cert-v2.0.0`](https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-v2.0.0) release only: cert-chain proofs carry `currentTime` as a public input (20 values for RS2048, 37 for RS4096), user-sig proofs have 4. Proofs from earlier releases are rejected. `CURRENT_TIME_MAX_AGE` and `CURRENT_TIME_MAX_AHEAD` bound `currentTime` against the server clock; see the configuration table.
 
-A Go server that issues challenges and verifies zero-knowledge proofs of Taiwan CDC card identity, over REST and gRPC. Proofs come from the [zkID](https://github.com/privacy-ethereum/zkID/tree/RSA-X.509-Cert) circuits on top of [Spartan2](https://github.com/therealyingtong/Spartan2.git) with Hyrax commitments.
+A Go server that issues challenges and verifies zero-knowledge proofs of Taiwan CDC card identity, over REST and gRPC. Proofs come from the [zkID](https://github.com/privacy-ethereum/zkID/tree/RSA-X.509-Cert-v2.0.0) circuits on top of [Spartan2](https://github.com/therealyingtong/Spartan2.git) with Hyrax commitments.
 
 Every `/link-verify` call checks one cert-chain proof (RSA-2048 or RSA-4096) plus one user-signature proof (RSA-2048) and enforces six things server-side:
 

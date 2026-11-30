@@ -16,12 +16,7 @@ import (
 	"time"
 )
 
-// Upstream release. Its cert-chain keys are for the upstream circuit and fail
-// the expectedSHA256 check below: the keys for the validity-check circuit are
-// not published yet. Generate them with `cert-chain setup` from
-// iamreal-tw/zkID at 85b8156 (the setup is deterministic) and place them in
-// KEYS_DIR. The user-sig key is unchanged and still downloads from here.
-const releaseURL = "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-latest"
+const releaseURL = "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0"
 
 // maxKeySize caps decompressed input as a gzip-bomb defense.
 const maxKeySize = 2 * 1024 * 1024 * 1024
@@ -42,9 +37,9 @@ var RequiredKeys = []string{
 // these hashes must be bumped in the same commit, and deployed caches must be
 // cleared (or rely on the verifyFile mismatch path) to pick up the new release.
 var expectedSHA256 = map[string]string{
-	"cert_chain_rs2048_verifying.key": "0ba468bb63cc095f312e2316ff580481b985a55ef86b6fb0a5498ef061deff41",
-	"cert_chain_rs4096_verifying.key": "3050b9b07dea498faad0184a9032213280a4f5e032434f3cb900917633da3724",
-	"user_sig_rs2048_verifying.key":   "d85d0738827dcdfe13dc5fbf0ce8cddab5cbef3d55e6bf02c9c749190bdc3091",
+	"cert_chain_rs2048_verifying.key": "13fffbc42790b629cafcd0089a19367cad293435819c03735161085403e0cf9a",
+	"cert_chain_rs4096_verifying.key": "1eb2a079c61c13359112312ca88e7720255702805a8d046586e8360772a7bfe5",
+	"user_sig_rs2048_verifying.key":   "0f985f2a9864a85b1806c9a8147cd3dc439b71667038c7623c15e8eec5843105",
 }
 
 var httpClient = &http.Client{Timeout: 10 * time.Minute}

@@ -98,3 +98,27 @@ func TestLinkVerifyRS4096(t *testing.T) {
 	t.Logf("cert_chain signals: %v", signals.CertChain)
 	t.Logf("user_sig signals: %v", signals.UserSig)
 }
+
+// Proofs made before the v2.0.0 circuits must not verify against the v2 keys.
+func TestLinkVerifyRejectsV1Proofs(t *testing.T) {
+	keysDir := os.Getenv("KEYS_DIR")
+	if keysDir == "" {
+		keysDir = filepath.Join("..", "keys")
+	}
+	if _, err := os.Stat(filepath.Join(keysDir, "cert_chain_rs2048_verifying.key")); err != nil {
+		t.Skip("verifying keys not found; set KEYS_DIR or run make download-keys")
+	}
+
+	absKeysDir, _ := filepath.Abs(keysDir)
+	artifactsDir := filepath.Join("..", "tests", "artifacts", "v1_cc2048_us2048")
+	tmpDir := setupVerifyDir(t, artifactsDir, absKeysDir,
+		[]string{"cert_chain_rs2048_proof.bin", "user_sig_rs2048_proof.bin"},
+		[]string{"cert_chain_rs2048_verifying.key", "user_sig_rs2048_verifying.key"},
+	)
+
+	valid, _, err := LinkVerify(tmpDir, CertChainRS2048)
+	if valid || err == nil {
+		t.Fatalf("expected v1 proofs to be rejected, got valid=%v err=%v", valid, err)
+	}
+	t.Logf("rejected: %v", err)
+}
