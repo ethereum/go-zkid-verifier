@@ -2974,7 +2974,7 @@ dependencies = [
 [[package]]
 name = "spartan2"
 version = "0.4.0"
-source = "git+https://github.com/0xVikasRushi/Spartan2.git?branch=openac-sdk#d687dbb639eccbdd21e62fecec97c5826bc4dbbf"
+source = "git+https://github.com/0xVikasRushi/Spartan2.git?branch=openac-sdk#0578977f51cf0989dc90ec4fec5a951e5cec7fe8"
 dependencies = [
  "bellpepper",
  "bellpepper-core",
@@ -4361,6 +4361,7 @@ name = "zk_verifier"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "bellpepper-core",
  "chrono",
  "ecdsa-spartan2",
  "ff",
@@ -4369,6 +4370,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
+ "spartan2",
  "subtle",
  "tempfile",
 ]
