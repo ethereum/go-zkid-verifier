@@ -345,8 +345,7 @@ func TestCheckCurrentTime_ClockIsConvertedToUTC(t *testing.T) {
 }
 
 func TestCheckCurrentTime_SubSecondClock(t *testing.T) {
-	// The proof value has whole-second resolution; a clock half a second past
-	// the boundary pushes the oldest value out.
+	// Half a second past the boundary already excludes the oldest whole-second value.
 	now := fixedNow().Add(500 * time.Millisecond)
 	v := &Verifier{Logger: noopLogger{}, Now: func() time.Time { return now }}
 	outcome, err := v.checkCurrentTime(&verifier.ParsedInputs{CurrentTime: "261114115000"})

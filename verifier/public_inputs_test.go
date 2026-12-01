@@ -280,8 +280,7 @@ func TestParseCurrentTimeRejectsMalformed(t *testing.T) {
 	}
 }
 
-// big.Int accepts a leading '+', so "+261114155959" decodes to the same value
-// as "261114155959". Harmless: the value is still range-checked and equal.
+// A leading '+' is accepted and decodes to the same value.
 func TestParseCurrentTimeAcceptsLeadingPlus(t *testing.T) {
 	got, err := ParseCurrentTime("+261114155959")
 	if err != nil {

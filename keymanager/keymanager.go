@@ -32,7 +32,7 @@ var RequiredKeys = []string{
 	"user_sig_rs2048_verifying.key",
 }
 
-// Keys come from the immutable v2.0.0 release and are pinned by SHA-256; a new release needs new pins.
+// SHA-256 of each verifying key in the v2.0.0 release.
 var expectedSHA256 = map[string]string{
 	"cert_chain_rs2048_verifying.key": "13fffbc42790b629cafcd0089a19367cad293435819c03735161085403e0cf9a",
 	"cert_chain_rs4096_verifying.key": "1eb2a079c61c13359112312ca88e7720255702805a8d046586e8360772a7bfe5",

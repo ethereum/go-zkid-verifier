@@ -12,7 +12,7 @@ KEYS=(
 
 mkdir -p "$KEYS_DIR"
 
-# Always re-download, so a key left from an older release is replaced.
+# Overwrite existing keys so they always match RELEASE_URL.
 for key in "${KEYS[@]}"; do
   echo "Downloading $key.gz..."
   curl -fL --progress-bar "$RELEASE_URL/$key.gz" -o "$KEYS_DIR/$key.gz.tmp"

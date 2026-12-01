@@ -99,7 +99,7 @@ func TestLinkVerifyRS4096(t *testing.T) {
 	t.Logf("user_sig signals: %v", signals.UserSig)
 }
 
-// Proofs made before the v2.0.0 circuits must not verify against the v2 keys.
+// v1 proofs must not verify against the v2 keys.
 func TestLinkVerifyRejectsV1Proofs(t *testing.T) {
 	keysDir := os.Getenv("KEYS_DIR")
 	if keysDir == "" {
@@ -123,8 +123,7 @@ func TestLinkVerifyRejectsV1Proofs(t *testing.T) {
 	t.Logf("rejected: %v", err)
 }
 
-// A v2 cert-chain proof must not pair with a v1 user-sig proof, nor the
-// reverse; the link check has to fail rather than verify either half alone.
+// Mixed v1 and v2 proof pairs must be rejected.
 func TestLinkVerifyRejectsMixedVersions(t *testing.T) {
 	keysDir := os.Getenv("KEYS_DIR")
 	if keysDir == "" {

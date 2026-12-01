@@ -12,9 +12,7 @@ import (
 	"github.com/privacy-ethereum/go-zkid-verifier/verifier"
 )
 
-// The committed fixtures were proved with currentTime = 261114155959
-// (zkid-input-builder's DEFAULT_CURRENT_TIME). fixtureNow puts the verifier
-// clock a few hours before it.
+// fixtureNow is a few hours before the fixtures' currentTime, 261114155959.
 func fixtureNow() time.Time { return time.Date(2026, 11, 14, 12, 0, 0, 0, time.UTC) }
 
 func resolveKeysDir(t *testing.T) string {
@@ -315,8 +313,7 @@ func TestServiceChallenge_RealProof(t *testing.T) {
 	})
 }
 
-// The same valid proof must be rejected once the verifier clock has moved past
-// the window around the proof's currentTime.
+// A valid proof is rejected once the clock is past its currentTime window.
 func TestVerifier_CurrentTimeEnforcement(t *testing.T) {
 	keysDir := resolveKeysDir(t)
 	if keysDir == "" {

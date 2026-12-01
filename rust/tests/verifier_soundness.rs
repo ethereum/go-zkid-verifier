@@ -1,8 +1,4 @@
-//! Regression tests for the Spartan2 verifier checks.
-//! Adapted from zkID's `ecdsa-spartan2/tests/verifier_soundness.rs`.
-//!
-//! Uses a tiny cubic circuit, so no Circom inputs or keys are needed:
-//!   cargo test --release --test verifier_soundness
+//! Spartan2 verifier checks on a tiny cubic circuit, so no Circom inputs or keys are needed.
 
 use bellpepper_core::{num::AllocatedNum, ConstraintSystem, SynthesisError};
 use ecdsa_spartan2::{prove_circuit_in_memory, Scalar, E};

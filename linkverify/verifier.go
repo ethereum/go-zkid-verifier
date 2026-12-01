@@ -10,15 +10,8 @@ import (
 	"github.com/privacy-ethereum/go-zkid-verifier/verifier"
 )
 
-// Bounds on the cert-chain proof's `currentTime` relative to the verifier's
-// clock. The circuit proves the certificate was valid at `currentTime`; these
-// bounds are what make that mean "valid now".
-//
-// MaxAge is the security-relevant side: a certificate that expired less than
-// MaxAge ago can still pass, so keep it close to the challenge TTL. MaxAhead
-// lets a certificate pass up to MaxAhead before its notBefore, and lets a
-// prover use a coarse value such as the end of the current day instead of its
-// exact clock.
+// Default window around the verifier clock for the proof's currentTime.
+// MaxAge lets a recently expired certificate pass; MaxAhead lets one pass before its notBefore.
 const (
 	DefaultCurrentTimeMaxAge   = 10 * time.Minute
 	DefaultCurrentTimeMaxAhead = 24 * time.Hour
@@ -50,8 +43,7 @@ type Result struct {
 	CurrentTime   *CurrentTimeOutcome
 }
 
-// CurrentTimeOutcome reports whether the cert-chain proof's `currentTime`
-// falls inside [Earliest, Latest], the window around the verifier's clock.
+// CurrentTimeOutcome reports whether the proof's currentTime is inside [Earliest, Latest].
 type CurrentTimeOutcome struct {
 	Match    bool      `json:"match"`
 	Observed time.Time `json:"observed"`

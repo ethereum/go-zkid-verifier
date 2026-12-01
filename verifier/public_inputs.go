@@ -94,10 +94,8 @@ func NormalizeDecimal(s string) (string, error) {
 // maxCurrentTime is the largest value `YYMMDDHHMMSS` can take.
 var maxCurrentTime = big.NewInt(991231235959)
 
-// ParseCurrentTime decodes the cert-chain circuit's `currentTime` public value:
-// the decimal integer `YYMMDDHHMMSS`, read as a UTC instant in 20YY. The
-// circuit compares this value against the certificate's notBefore / notAfter;
-// the caller must check it against its own clock.
+// ParseCurrentTime reads the cert-chain currentTime (decimal YYMMDDHHMMSS) as a UTC time in 20YY.
+// The caller still checks it against its own clock.
 func ParseCurrentTime(signal string) (time.Time, error) {
 	dec, err := NormalizeDecimal(signal)
 	if err != nil {
@@ -108,8 +106,7 @@ func ParseCurrentTime(signal string) (time.Time, error) {
 		return time.Time{}, fmt.Errorf("current_time %q is not a YYMMDDHHMMSS value", signal)
 	}
 	digits := fmt.Sprintf("%012d", n.Int64())
-	// time.Parse rejects out-of-range fields (month 13, day 31 in a 30-day
-	// month, hour 24) rather than normalising them.
+	// time.Parse rejects out-of-range fields such as month 13 or hour 24.
 	t, err := time.Parse("20060102150405", "20"+digits)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("current_time %q is not a YYMMDDHHMMSS value: %w", signal, err)
