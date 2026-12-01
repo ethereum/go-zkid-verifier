@@ -11,7 +11,7 @@ Every `/link-verify` call checks one cert-chain proof (RSA-2048 or RSA-4096) plu
 3. The `issuer_rsa_modulus` public input matches the RSA modulus of the published MOICA-G2 (RS2048) or MOICA-G3 (RS4096) certificate — i.e. the proof was actually signed by MOICA, not an impostor.
 4. The `app_id` reconstructed from user_sig public values matches the configured `APP_ID` env value (constant-time compare). The prover signs `APP_ID`; the resulting RSA signature derives the cardholder-bound `nullifier` inside the same circuit.
 5. The per-session `challenge` bound into the user-sig proof matches the value `/challenge` issued. The binding is a Semaphore-style dummy square (`challengeSquared <== challenge * challenge`) — see [PR#60 follow-on](https://github.com/zkmopro/zkID/pull/60). Stops replay of pre-generated proofs across sessions.
-6. The `current_time` public input of the cert-chain proof (`YYMMDDHHMMSS`, UTC) lies within a window around the server clock: at most `CURRENT_TIME_MAX_AGE` in the past and `CURRENT_TIME_MAX_AHEAD` in the future. The circuit proves `notBefore <= current_time <= notAfter`; this check is what turns that into "the certificate is valid now". This check cannot be disabled.
+6. The `current_time` public input of the cert-chain proof (`YYMMDDHHMMSS`, UTC) lies within a window around the server clock: at most `CURRENT_TIME_MAX_AGE` in the past and `CURRENT_TIME_MAX_AHEAD` in the future. The circuit proves `notBefore <= current_time <= notAfter`; this check is what turns that into "the certificate is valid now". The check is always on; a large `CURRENT_TIME_MAX_AGE` weakens it.
 
 `APP_ID` is one 31-character lowercase hex string per relying party, set via env at server startup (e.g. `APP_ID=$(LC_ALL=C tr -dc '0-9a-f' </dev/urandom | head -c 31)`). `challenge` is per-session — a fresh 254-bit decimal field element issued by `/challenge`, bound into the user-sig proof by the prover, and extracted server-side from the proof's public inputs at `/link-verify`. The server looks up the challenge from the proof (normalising hex to decimal if needed) and consumes it on success.
 
@@ -227,7 +227,7 @@ All via environment variables.
 | `ISSUER_CERT_REFRESH_INTERVAL` | `24h` | Issuer-cert refresh cadence |
 | `ISSUER_CERT_FETCH_TIMEOUT` | `10s` | Per-source fetch timeout |
 | `CURRENT_TIME_MAX_AGE` | `10m` | How far in the past the proof's `current_time` may be. A certificate that expired less than this long ago can still pass; keep it near the challenge TTL. |
-| `CURRENT_TIME_MAX_AHEAD` | `24h` | How far in the future the proof's `current_time` may be. Only makes the proof stricter about expiry, so a prover may use e.g. the end of the current day. |
+| `CURRENT_TIME_MAX_AHEAD` | `24h` | How far in the future the proof's `current_time` may be. A certificate can pass up to this long before its notBefore; a prover may use e.g. the end of the current day. |
 | `DEBUG_TOKEN` | _(unset)_ | When set, exposes `POST /debug/db/clean`. Requests must carry `Authorization: Bearer <DEBUG_TOKEN>`. Leave unset in production. |
 
 ### Trust anchors

@@ -16,9 +16,9 @@ import (
 //
 // MaxAge is the security-relevant side: a certificate that expired less than
 // MaxAge ago can still pass, so keep it close to the challenge TTL. MaxAhead
-// only makes the proof stricter about expiry (the certificate must stay valid
-// until then), so it can be generous; it lets a prover use a coarse value such
-// as the end of the current day instead of revealing its exact clock.
+// lets a certificate pass up to MaxAhead before its notBefore, and lets a
+// prover use a coarse value such as the end of the current day instead of its
+// exact clock.
 const (
 	DefaultCurrentTimeMaxAge   = 10 * time.Minute
 	DefaultCurrentTimeMaxAhead = 24 * time.Hour

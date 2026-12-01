@@ -111,3 +111,7 @@ jobs:
           ln -s "$(pwd)/keys/user_sig_rs2048_verifying.key" "$TMPDIR/keys/"
           ZK_BASE_DIR="$TMPDIR" go test ./verifier/ -v -run TestLinkVerifyRS4096
           rm -rf "$TMPDIR"
+
+      - name: Test all verifier, server and key-manager packages
+        working-directory: go-zkid-verifier
+        run: ZK_BASE_DIR="$(pwd)" KEYS_DIR="$(pwd)/keys" go test ./verifier/ ./cmd/server/ ./httpapi/ ./grpc/ ./keymanager/ -v
