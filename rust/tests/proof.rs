@@ -139,15 +139,30 @@ mod proof_e2e {
         assert!(raw.contains(expected_fragment), "expected {expected_fragment:?} in body: {raw}");
     }
 
+    // Retries when GitHub returns an error or a body that is not gzip.
     fn download_and_gunzip(url: &str, dest: &std::path::Path) {
-        let bytes = reqwest::blocking::get(url)
-            .unwrap_or_else(|e| panic!("GET {url} failed: {e}"))
-            .bytes()
-            .unwrap_or_else(|e| panic!("reading {url}: {e}"));
-        let mut decoder = flate2::read::GzDecoder::new(bytes.as_ref());
-        let mut file = std::fs::File::create(dest)
-            .unwrap_or_else(|e| panic!("create {}: {e}", dest.display()));
-        std::io::copy(&mut decoder, &mut file).unwrap_or_else(|e| panic!("decompress {url}: {e}"));
+        let mut last = String::new();
+        for attempt in 1..=3u64 {
+            match reqwest::blocking::get(url)
+                .and_then(|r| r.error_for_status())
+                .and_then(|r| r.bytes())
+            {
+                Ok(bytes) if bytes.starts_with(&[0x1f, 0x8b]) => {
+                    let mut decoder = flate2::read::GzDecoder::new(bytes.as_ref());
+                    let mut file = std::fs::File::create(dest)
+                        .unwrap_or_else(|e| panic!("create {}: {e}", dest.display()));
+                    std::io::copy(&mut decoder, &mut file)
+                        .unwrap_or_else(|e| panic!("decompress {url}: {e}"));
+                    return;
+                }
+                Ok(bytes) => {
+                    last = format!("not gzip: {:?}", String::from_utf8_lossy(&bytes[..bytes.len().min(200)]))
+                }
+                Err(e) => last = e.to_string(),
+            }
+            std::thread::sleep(Duration::from_secs(5 * attempt));
+        }
+        panic!("GET {url} failed after 3 attempts: {last}");
     }
 
     // ── ProofRequest builder ─────────────────────────────────────────────────────
