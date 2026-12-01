@@ -13,10 +13,10 @@ crate-type = ["staticlib", "cdylib"]
 proof-e2e = ["openac-mobile-app"]
 
 [dependencies]
-ecdsa-spartan2 = { git = "https://github.com/ethereum/zkID.git", rev = "6e114dc72fb332e41eb69f05068806dee760ad27" }
+ecdsa-spartan2 = { git = "https://github.com/ethereum/zkID.git", rev = "81b26d0c899ceb5e2435714c1b6804e2bc5e0c50" }
 ff = "0.13"
 subtle = "2"
-openac-mobile-app = { git = "https://github.com/ethereum/zkID.git", rev = "6e114dc72fb332e41eb69f05068806dee760ad27", optional = true, default-features = false, features = [
+openac-mobile-app = { git = "https://github.com/ethereum/zkID.git", rev = "81b26d0c899ceb5e2435714c1b6804e2bc5e0c50", optional = true, default-features = false, features = [
     "mobile",
 ] }
 
