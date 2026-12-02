@@ -39,7 +39,7 @@ jobs:
       - name: Clone zkID (pinned for reproducible builds)
         run: |
           git clone https://github.com/privacy-ethereum/zkID.git zkID
-          cd zkID && git checkout RSA-X.509-Cert
+          cd zkID && git checkout RSA-X.509-Cert-v2.0.0
 
       - name: Stage circom artifacts from zkID release
         working-directory: zkID/wallet-unit-poc
@@ -47,7 +47,7 @@ jobs:
           mkdir -p circom/build/cpp
           cd circom/build/cpp
           for f in certChainRS2048.cpp certChainRS2048.dat userSigRS2048.cpp userSigRS2048.dat; do
-            curl -fL --retry 3 "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-latest/${f}.gz" -o "${f}.gz"
+            curl -fL --retry 3 "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0/${f}.gz" -o "${f}.gz"
             gunzip -f "${f}.gz"
           done
 
@@ -111,3 +111,7 @@ jobs:
           ln -s "$(pwd)/keys/user_sig_rs2048_verifying.key" "$TMPDIR/keys/"
           ZK_BASE_DIR="$TMPDIR" go test ./verifier/ -v -run TestLinkVerifyRS4096
           rm -rf "$TMPDIR"
+
+      - name: Test all verifier, server and key-manager packages
+        working-directory: go-zkid-verifier
+        run: ZK_BASE_DIR="$(pwd)" KEYS_DIR="$(pwd)/keys" go test ./verifier/ ./cmd/server/ ./httpapi/ ./grpc/ ./keymanager/ -v

@@ -874,13 +874,14 @@ dependencies = [
 [[package]]
 name = "ecdsa-spartan2"
 version = "0.0.1"
-source = "git+https://github.com/privacy-ethereum/zkID.git?branch=RSA-X.509-Cert#36bcdd4529e89e9d4828ea81f333797b58a85797"
+source = "git+https://github.com/ethereum/zkID.git?rev=81b26d0c899ceb5e2435714c1b6804e2bc5e0c50#81b26d0c899ceb5e2435714c1b6804e2bc5e0c50"
 dependencies = [
  "anyhow",
  "base64",
  "bellpepper",
  "bellpepper-core",
  "bincode",
+ "cc",
  "chkstk_stub",
  "circom-scotia",
  "const-oid",
@@ -1875,9 +1876,9 @@ dependencies = [
 
 [[package]]
 name = "mopro-ffi"
-version = "0.3.5"
+version = "0.3.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ba8b11b3ca5311830103bbef75ae5c8b5f5f5e37c40e42a628a02c550d0c733"
+checksum = "89db33add5352d6047eb2736d1861d74b92cf8dea2edce4fe776ebefaee31fca"
 dependencies = [
  "anyhow",
  "camino",
@@ -1995,7 +1996,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "openac-mobile-app"
 version = "0.1.0"
-source = "git+https://github.com/privacy-ethereum/zkID.git?branch=RSA-X.509-Cert#36bcdd4529e89e9d4828ea81f333797b58a85797"
+source = "git+https://github.com/ethereum/zkID.git?rev=81b26d0c899ceb5e2435714c1b6804e2bc5e0c50#81b26d0c899ceb5e2435714c1b6804e2bc5e0c50"
 dependencies = [
  "anyhow",
  "bellpepper",
@@ -2974,7 +2975,7 @@ dependencies = [
 [[package]]
 name = "spartan2"
 version = "0.4.0"
-source = "git+https://github.com/0xVikasRushi/Spartan2.git?branch=openac-sdk#d687dbb639eccbdd21e62fecec97c5826bc4dbbf"
+source = "git+https://github.com/0xVikasRushi/Spartan2.git?rev=0578977f51cf0989dc90ec4fec5a951e5cec7fe8#0578977f51cf0989dc90ec4fec5a951e5cec7fe8"
 dependencies = [
  "bellpepper",
  "bellpepper-core",
@@ -3099,7 +3100,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.2",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -4197,7 +4198,7 @@ dependencies = [
 [[package]]
 name = "witnesscalc-adapter"
 version = "0.1.7"
-source = "git+https://github.com/zkmopro/witnesscalc_adapter.git?branch=secq256r1-support#f553c5e7f8a87eb1900c37911c39c4732a0903b4"
+source = "git+https://github.com/zkmopro/witnesscalc_adapter.git?branch=secq256r1-support#d5297434949a84437b349227e333d6ce361f9873"
 dependencies = [
  "anyhow",
  "num-bigint 0.4.6",
@@ -4376,7 +4377,7 @@ dependencies = [
 [[package]]
 name = "zkid-input-builder"
 version = "0.1.0"
-source = "git+https://github.com/privacy-ethereum/zkID.git?branch=RSA-X.509-Cert#36bcdd4529e89e9d4828ea81f333797b58a85797"
+source = "git+https://github.com/ethereum/zkID.git?rev=81b26d0c899ceb5e2435714c1b6804e2bc5e0c50#81b26d0c899ceb5e2435714c1b6804e2bc5e0c50"
 dependencies = [
  "base64",
  "der",

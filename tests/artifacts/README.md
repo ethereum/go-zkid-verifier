@@ -1,13 +1,15 @@
 # Test fixtures
 
-`cc{2048,4096}_us2048/*.bin` are spartan2 proof binaries paired with the verifying keys auto-downloaded by `keymanager` from the [zkID `RSA-X.509-Cert-latest` release](https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-latest). Whenever the cert-chain or user-sig circuit changes (and the upstream release is rebuilt) the fixtures must be regenerated against the new keys, otherwise integration tests fail loudly with a public-input count mismatch.
+`cc{2048,4096}_us2048/*.bin` are spartan2 proof binaries paired with the verifying keys auto-downloaded by `keymanager` from the [zkID `RSA-X.509-Cert-v2.0.0` release](https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-v2.0.0). Whenever the cert-chain or user-sig circuit changes the fixtures must be regenerated against the new keys, otherwise integration tests fail loudly with a public-input count mismatch.
+
+The proofs were generated with `currentTime = 261114155959` (the input builder's default). The integration tests pin the verifier clock to 2026-11-14 12:00 UTC to match.
 
 ## Regenerating
 
 ```bash
 # 1. Make sure circom + node + yarn + cargo are installed.
 git clone https://github.com/privacy-ethereum/zkID.git ../../zkID
-git -C ../../zkID checkout RSA-X.509-Cert
+git -C ../../zkID checkout RSA-X.509-Cert-v2.0.0
 
 # 2. Recompile the circuits (writes R1CS + wasm + cpp under wallet-unit-poc/circom/build/).
 cd ../../zkID/wallet-unit-poc/circom
@@ -42,7 +44,7 @@ cp keys/user_sig_rs2048_proof.bin /path/to/go-zkid-verifier/tests/artifacts/cc40
 
 # 7. Refresh local verifying keys so the FFI matches the proofs.
 rm -rf ../../../go-zkid-verifier/keys/
-# Keys auto-download from the zkID `RSA-X.509-Cert-latest` release on next `make serve` / test run.
+# Keys auto-download from the zkID `RSA-X.509-Cert-v2.0.0` release on next `make serve` / test run.
 ```
 
-The verifying keys at `https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-latest` are auto-rebuilt by zkID's `rust-tests.yaml` workflow on every `RSA-X.509-Cert` push, so a freshly-merged circuit change normally lands new keys within minutes. If `keymanager` keeps downloading stale keys, sanity-check `RSA-X.509-Cert-latest` was actually rebuilt after the offending circuit commit.
+The verifying keys at `https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-v2.0.0` are fixed for the tag. A new circuit means a new tag: regenerate the fixtures, then bump the tag and the hashes in `keymanager/keymanager.go` together.

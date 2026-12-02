@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-RELEASE_URL="https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-latest"
+RELEASE_URL="https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0"
 KEYS_DIR="$(cd "$(dirname "$0")/.." && pwd)/keys"
 
 KEYS=(
@@ -12,15 +12,13 @@ KEYS=(
 
 mkdir -p "$KEYS_DIR"
 
+# Overwrite existing keys so they always match RELEASE_URL.
 for key in "${KEYS[@]}"; do
-  if [[ -f "$KEYS_DIR/$key" ]]; then
-    echo "$key already exists, skipping."
-    continue
-  fi
-
   echo "Downloading $key.gz..."
-  curl -fL --progress-bar "$RELEASE_URL/$key.gz" -o "$KEYS_DIR/$key.gz"
-  gunzip -f "$KEYS_DIR/$key.gz"
+  curl -fL --progress-bar "$RELEASE_URL/$key.gz" -o "$KEYS_DIR/$key.gz.tmp"
+  gunzip -c "$KEYS_DIR/$key.gz.tmp" > "$KEYS_DIR/$key.tmp"
+  rm "$KEYS_DIR/$key.gz.tmp"
+  mv "$KEYS_DIR/$key.tmp" "$KEYS_DIR/$key"
   echo "Extracted $key"
 done
 
