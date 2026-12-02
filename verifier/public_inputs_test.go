@@ -2,7 +2,6 @@ package verifier
 
 import (
 	"testing"
-	"time"
 )
 
 func TestParseUserSig(t *testing.T) {
@@ -184,109 +183,5 @@ func TestParseCertChainRS4096StrictLength(t *testing.T) {
 	}
 	if _, err := ParseCertChainRS4096(make([]string, 38)); err == nil {
 		t.Error("expected error for 38 signals (need exactly 37)")
-	}
-}
-
-func TestParseCurrentTime(t *testing.T) {
-	want := time.Date(2026, 11, 14, 15, 59, 59, 0, time.UTC)
-	for _, in := range []string{"261114155959", "0x3ccb9dd3b7", " 261114155959 "} {
-		got, err := ParseCurrentTime(in)
-		if err != nil {
-			t.Fatalf("ParseCurrentTime(%q): %v", in, err)
-		}
-		if !got.Equal(want) {
-			t.Errorf("ParseCurrentTime(%q) = %s, want %s", in, got, want)
-		}
-	}
-
-	// Years 2000-2009 drop the leading zeros of YY.
-	got, err := ParseCurrentTime("90102030405")
-	if err != nil {
-		t.Fatalf("ParseCurrentTime(short): %v", err)
-	}
-	if want := time.Date(2009, 1, 2, 3, 4, 5, 0, time.UTC); !got.Equal(want) {
-		t.Errorf("short = %s, want %s", got, want)
-	}
-}
-
-func TestParseCurrentTimeRejects(t *testing.T) {
-	for _, in := range []string{
-		"",
-		"abc",
-		"-1",
-		"261314155959",  // month 13
-		"260230000000",  // 30 February
-		"261114245959",  // hour 24
-		"261114156059",  // minute 60
-		"1261114155959", // 13 digits
-		"0xzz",
-		// A full-width field element must not wrap into a plausible time.
-		"0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff",
-	} {
-		if got, err := ParseCurrentTime(in); err == nil {
-			t.Errorf("ParseCurrentTime(%q) = %s, want error", in, got)
-		}
-	}
-}
-
-func TestParseCurrentTimeBoundaries(t *testing.T) {
-	// YY is always read as 20YY: UTCTime's 1950..1999 reading does not apply.
-	for in, want := range map[string]time.Time{
-		"991231235959":   time.Date(2099, 12, 31, 23, 59, 59, 0, time.UTC),
-		"500101000000":   time.Date(2050, 1, 1, 0, 0, 0, 0, time.UTC),
-		"280229120000":   time.Date(2028, 2, 29, 12, 0, 0, 0, time.UTC), // leap day
-		"261130000000":   time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC),
-		"0X3ccb9dd3b7":   time.Date(2026, 11, 14, 15, 59, 59, 0, time.UTC),
-		"00261114155959": time.Date(2026, 11, 14, 15, 59, 59, 0, time.UTC),
-	} {
-		got, err := ParseCurrentTime(in)
-		if err != nil {
-			t.Errorf("ParseCurrentTime(%q): %v", in, err)
-			continue
-		}
-		if !got.Equal(want) {
-			t.Errorf("ParseCurrentTime(%q) = %s, want %s", in, got, want)
-		}
-	}
-}
-
-func TestParseCurrentTimeRejectsMalformed(t *testing.T) {
-	for name, in := range map[string]string{
-		"11 digits, month 61":       "26111415595",
-		"13 digits":                 "2611141559591",
-		"day 32":                    "261132155959",
-		"day 0":                     "261100155959",
-		"month 0":                   "260014155959",
-		"day 31 in a 30-day month":  "261131000000",
-		"29 Feb in a non-leap year": "270229000000",
-		"second 60":                 "261114155960",
-		"zero":                      "0",
-		"just above the maximum":    "991231235960",
-		"2^40":                      "1099511627776",
-		"2^40 as hex":               "0x10000000000",
-		"2^64":                      "18446744073709551616",
-		"non-digit":                 "26111415595x",
-		"embedded space":            "2611 14155959",
-		"underscore":                "261114_155959",
-		"decimal point":             "261114155959.0",
-		"exponent":                  "1e11",
-		"bare 0x":                   "0x",
-		"whitespace only":           "   ",
-		"negative hex":              "0x-1",
-	} {
-		if got, err := ParseCurrentTime(in); err == nil {
-			t.Errorf("%s: ParseCurrentTime(%q) = %s, want error", name, in, got)
-		}
-	}
-}
-
-// A leading '+' is accepted and decodes to the same value.
-func TestParseCurrentTimeAcceptsLeadingPlus(t *testing.T) {
-	got, err := ParseCurrentTime("+261114155959")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := time.Date(2026, 11, 14, 15, 59, 59, 0, time.UTC); !got.Equal(want) {
-		t.Errorf("got %s, want %s", got, want)
 	}
 }

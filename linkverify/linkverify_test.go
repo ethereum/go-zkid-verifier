@@ -338,7 +338,7 @@ func TestVerifier_CurrentTimeEnforcement(t *testing.T) {
 	if !res.Verified || res.CurrentTime == nil || !res.CurrentTime.Match {
 		t.Fatalf("expected Verified with CurrentTime.Match, got reason=%q outcome=%+v", res.Reason, res.CurrentTime)
 	}
-	if want := time.Date(2026, 11, 14, 15, 59, 59, 0, time.UTC); !res.CurrentTime.Observed.Equal(want) {
+	if want := "261114155959"; res.CurrentTime.Observed != want {
 		t.Errorf("Observed = %s, want %s", res.CurrentTime.Observed, want)
 	}
 

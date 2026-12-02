@@ -3,6 +3,7 @@ package linkverify
 import (
 	"crypto/subtle"
 	"fmt"
+	"math/big"
 	"time"
 
 	"github.com/privacy-ethereum/go-zkid-verifier/issuercert"
@@ -46,7 +47,7 @@ type Result struct {
 // CurrentTimeOutcome reports whether the proof's currentTime is inside [Earliest, Latest].
 type CurrentTimeOutcome struct {
 	Match    bool      `json:"match"`
-	Observed time.Time `json:"observed"`
+	Observed string    `json:"observed"` // decimal YYMMDDHHMMSS, UTC
 	Earliest time.Time `json:"earliest"`
 	Latest   time.Time `json:"latest"`
 }
@@ -179,9 +180,13 @@ func (v *Verifier) CheckChallenge(parsed *verifier.ParsedInputs, expected string
 }
 
 func (v *Verifier) checkCurrentTime(parsed *verifier.ParsedInputs) (*CurrentTimeOutcome, error) {
-	observed, err := verifier.ParseCurrentTime(parsed.CurrentTime)
+	dec, err := verifier.NormalizeDecimal(parsed.CurrentTime)
 	if err != nil {
 		return nil, fmt.Errorf("parse proof current_time: %w", err)
+	}
+	observed, ok := new(big.Int).SetString(dec, 10)
+	if !ok {
+		return nil, fmt.Errorf("parse proof current_time: %q is not a number", parsed.CurrentTime)
 	}
 	now := time.Now
 	if v.Now != nil {
@@ -196,24 +201,32 @@ func (v *Verifier) checkCurrentTime(parsed *verifier.ParsedInputs) (*CurrentTime
 	}
 	t := now().UTC()
 	outcome := &CurrentTimeOutcome{
-		Observed: observed,
+		Observed: observed.String(),
 		Earliest: t.Add(-maxAge),
 		Latest:   t.Add(maxAhead),
 	}
-	outcome.Match = !observed.Before(outcome.Earliest) && !observed.After(outcome.Latest)
+	outcome.Match = observed.Cmp(yymmddhhmmss(outcome.Earliest)) >= 0 &&
+		observed.Cmp(yymmddhhmmss(outcome.Latest)) <= 0
 	level, event := "info", "current_time_check"
 	if !outcome.Match {
 		level, event = "warn", "current_time_out_of_range"
 	}
 	if v.Logger != nil {
 		v.Logger.Event(level, event,
-			"observed", outcome.Observed.Format(time.RFC3339),
+			"observed", outcome.Observed,
 			"earliest", outcome.Earliest.Format(time.RFC3339),
 			"latest", outcome.Latest.Format(time.RFC3339),
 			"match", outcome.Match,
 		)
 	}
 	return outcome, nil
+}
+
+// yymmddhhmmss formats t like the circuit's currentTime; as integers these
+// sort the same way as the times they name, for years 2000 to 2099.
+func yymmddhhmmss(t time.Time) *big.Int {
+	n, _ := new(big.Int).SetString(t.UTC().Format("060102150405"), 10)
+	return n
 }
 
 func checkSmtRoot(pt ProofType, parsed *verifier.ParsedInputs, provider *smtroot.Provider, logger smtroot.Logger) (*SmtRootOutcome, error) {

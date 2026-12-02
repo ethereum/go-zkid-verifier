@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math/big"
 	"strings"
-	"time"
 )
 
 const AppIDLen = 31
@@ -89,29 +88,6 @@ func NormalizeDecimal(s string) (string, error) {
 		return "", fmt.Errorf("invalid hex field element %q", s)
 	}
 	return n.String(), nil
-}
-
-// maxCurrentTime is the largest value `YYMMDDHHMMSS` can take.
-var maxCurrentTime = big.NewInt(991231235959)
-
-// ParseCurrentTime reads the cert-chain currentTime (decimal YYMMDDHHMMSS) as a UTC time in 20YY.
-// The caller still checks it against its own clock.
-func ParseCurrentTime(signal string) (time.Time, error) {
-	dec, err := NormalizeDecimal(signal)
-	if err != nil {
-		return time.Time{}, err
-	}
-	n, ok := new(big.Int).SetString(dec, 10)
-	if !ok || n.Sign() < 0 || n.Cmp(maxCurrentTime) > 0 {
-		return time.Time{}, fmt.Errorf("current_time %q is not a YYMMDDHHMMSS value", signal)
-	}
-	digits := fmt.Sprintf("%012d", n.Int64())
-	// time.Parse rejects out-of-range fields such as month 13 or hour 24.
-	t, err := time.Parse("20060102150405", "20"+digits)
-	if err != nil {
-		return time.Time{}, fmt.Errorf("current_time %q is not a YYMMDDHHMMSS value: %w", signal, err)
-	}
-	return t, nil
 }
 
 // PackAppIDLE encodes 31 bytes as a little-endian field-element decimal

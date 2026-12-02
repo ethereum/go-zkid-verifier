@@ -4362,7 +4362,6 @@ name = "zk_verifier"
 version = "0.1.0"
 dependencies = [
  "base64",
- "bellpepper-core",
  "chrono",
  "ecdsa-spartan2",
  "ff",
@@ -4371,7 +4370,6 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
- "spartan2",
  "subtle",
  "tempfile",
 ]
