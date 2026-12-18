@@ -18,7 +18,7 @@ jobs:
             - name: Clone zkID (pinned for reproducible builds)
               run: |
                   git clone https://github.com/privacy-ethereum/zkID.git zkID
-                  cd zkID && git checkout RSA-X.509-Cert-v2.0.0
+                  cd zkID && git fetch origin 261ee5fdac038a77ca7e86d172e605815132989f && git checkout 261ee5fdac038a77ca7e86d172e605815132989f
 
             - name: Stage circom artifacts from zkID release
               working-directory: zkID/wallet-unit-poc
@@ -26,13 +26,13 @@ jobs:
                   mkdir -p circom/build/cpp
                   cd circom/build/cpp
                   for f in userSigRS2048.cpp userSigRS2048.dat certChainRS4096.cpp certChainRS4096.dat; do
-                    curl -fL --retry 3 "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0/${f}.gz" -o "${f}.gz"
+                    curl -fL --retry 3 "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/${f}.gz" -o "${f}.gz"
                     gunzip -f "${f}.gz"
                   done
                   cd ../../..
                   for c in certChainRS4096 userSigRS2048 certChainRS2048; do
                     mkdir -p "circom/build/${c}/${c}_js"
-                    curl -fL --retry 3 "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0/${c}.r1cs.gz" \
+                    curl -fL --retry 3 "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/${c}.r1cs.gz" \
                       -o "circom/build/${c}/${c}_js/${c}.r1cs.gz"
                     gunzip -f "circom/build/${c}/${c}_js/${c}.r1cs.gz"
                   done
@@ -74,6 +74,9 @@ jobs:
                   PORT: "8080"
                   DB_PATH: /tmp/zkid-e2e.db
                   APP_ID: e775f2805fb993e05a208dbff15d1c1
+                  # The test card's CA is not MOICA.
+                  SMT_ROOT_ENFORCE: disabled
+                  ISSUER_CERT_ENFORCE: disabled
 
               run: ./zkid-server &
 
@@ -91,10 +94,7 @@ jobs:
 
             - name: Run Rust e2e tests
               working-directory: go-zkid-verifier/rust
-              env:
-                  TW_FIDO_SIGN_RESPONSE: ${{ secrets.TW_FIDO_SIGN_RESPONSE }}
-                  TW_FIDO_SIGN_RESPONSE_WRONG_APP_ID: ${{ secrets.TW_FIDO_SIGN_RESPONSE_WRONG_APP_ID }}
-              run: cargo test --release --features proof-e2e -- --test-threads=1 --nocapture --skip test_nullifier_persisted_after_restart
+              run: cargo test --release --features proof-e2e -- --test-threads=1 --nocapture --skip test_nullifier_persisted_after_restart --skip test_enforced
 
             - name: Restart server (same DB — simulate service restart)
               working-directory: go-zkid-verifier
@@ -102,6 +102,9 @@ jobs:
                   PORT: "8080"
                   DB_PATH: /tmp/zkid-e2e.db
                   APP_ID: e775f2805fb993e05a208dbff15d1c1
+                  # The test card's CA is not MOICA.
+                  SMT_ROOT_ENFORCE: disabled
+                  ISSUER_CERT_ENFORCE: disabled
               run: |
                   pkill -f zkid-server || true
                   sleep 1
@@ -121,6 +124,31 @@ jobs:
 
             - name: Verify nullifier rejected after server restart
               working-directory: go-zkid-verifier/rust
-              env:
-                  TW_FIDO_SIGN_RESPONSE: ${{ secrets.TW_FIDO_SIGN_RESPONSE }}
               run: cargo test --release --features proof-e2e test_nullifier_persisted_after_restart -- --test-threads=1 --nocapture
+
+            - name: Restart server with trust-anchor enforcement on
+              working-directory: go-zkid-verifier
+              env:
+                  PORT: "8080"
+                  DB_PATH: /tmp/zkid-e2e-enforced.db
+                  APP_ID: e775f2805fb993e05a208dbff15d1c1
+              run: |
+                  pkill -f zkid-server || true
+                  sleep 1
+                  ./zkid-server &
+
+            - name: Wait for the enforcing server to be ready
+              run: |
+                  for i in $(seq 1 60); do
+                    if curl -sf -X POST http://localhost:8080/challenge -o /dev/null; then
+                      echo "Server ready after ${i}s"
+                      exit 0
+                    fi
+                    sleep 1
+                  done
+                  echo "Server did not become ready in 60s" >&2
+                  exit 1
+
+            - name: Verify the enforcing server rejects the test card
+              working-directory: go-zkid-verifier/rust
+              run: cargo test --release --features proof-e2e test_enforced -- --test-threads=1 --nocapture

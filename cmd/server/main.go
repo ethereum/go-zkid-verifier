@@ -64,6 +64,9 @@ func main() {
 	if !utf8.ValidString(appID) {
 		log.Fatalf("APP_ID must be valid UTF-8 (HiPKI /sign requires a UTF-8 payload)")
 	}
+	if strings.HasPrefix(appID, store.SessionMessagePrefix) {
+		log.Fatalf("APP_ID must not start with %q, the session message tag", store.SessionMessagePrefix)
+	}
 	debugToken := os.Getenv("DEBUG_TOKEN")
 
 	log.Printf("Checking verifying keys in %s...", keysDir)

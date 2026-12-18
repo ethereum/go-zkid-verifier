@@ -88,7 +88,7 @@ func linkVerify(service *linkverify.Service) http.HandlerFunc {
 			return
 		}
 		parsed := result.Parsed
-		log.Printf("link-verify parsed inputs: challenge=%s pk_commit=%s nullifier=%s app_id=%s smt_root=%s",
+		log.Printf("link-verify parsed inputs: challenge=%q pk_commit=%s nullifier=%s app_id=%q smt_root=%s",
 			parsed.Challenge, parsed.PkCommit, parsed.Nullifier, parsed.AppID, parsed.SmtRoot)
 
 		w.Header().Set("Content-Type", "application/json")

@@ -17,9 +17,9 @@ var (
 // AppIDLen is the wire length of app_id in bytes.
 const AppIDLen = 31
 
-// Challenge is a per-session replay nonce: a decimal field element that is
-// both the session key the client submits to /link-verify and the value bound
-// into the user-sig proof.
+// Challenge is a per-session message (see NewSessionMessage). The card signs it,
+// the user-sig proof carries it as a public output, and it is the key under
+// which /link-verify looks up the session.
 type Challenge struct {
 	Challenge string    `json:"challenge"`
 	ExpiresAt time.Time `json:"expires_at"`
@@ -43,6 +43,7 @@ type Store interface {
 	CreateChallenge(ctx context.Context) (*Challenge, error)
 
 	// GetChallenge retrieves a challenge by its value.
+	// The value comes from a proof, so treat it as untrusted input.
 	// Returns nil, nil if not found. Does NOT check expiry (caller's responsibility).
 	GetChallenge(ctx context.Context, challenge string) (*Challenge, error)
 

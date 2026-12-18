@@ -2,7 +2,6 @@ package linkverify
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/privacy-ethereum/go-zkid-verifier/store"
@@ -48,13 +47,8 @@ func (s *Service) VerifyAndRecord(
 		return &ProcessResult{Result: r, Nullifier: nullifier}, nil
 	}
 
-	// Normalise the circuit's challenge signal (may be hex) to decimal for
-	// consistent store key lookup.
 	partial := &ProcessResult{Result: r, Nullifier: r.Parsed.Nullifier}
-	challengeKey, err := verifier.NormalizeDecimal(r.Parsed.Challenge)
-	if err != nil {
-		return partial, fmt.Errorf("challenge signal: %w", err)
-	}
+	challengeKey := r.Parsed.Challenge
 	c, err := s.store.GetChallenge(ctx, challengeKey)
 	if err != nil {
 		return partial, err
