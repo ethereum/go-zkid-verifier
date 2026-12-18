@@ -7,7 +7,7 @@ import (
 func TestParseUserSig(t *testing.T) {
 	const pkCommit = "0xdeadbeef"
 	const nullifier = "0xfeedface"
-	const challenge = "1234567890"
+	const challenge = "1234567890" // any field element
 
 	// Pack 0x01..0x1f (31 bytes) little-endian into a field element.
 	bytes := make([]byte, AppIDLen)
@@ -32,8 +32,8 @@ func TestParseUserSig(t *testing.T) {
 	if ds.AppIDPacked != packed {
 		t.Errorf("AppIDPacked: got %s, want %s", ds.AppIDPacked, packed)
 	}
-	if ds.Challenge != challenge {
-		t.Errorf("Challenge: got %s, want %s", ds.Challenge, challenge)
+	if ds.ChallengePacked != challenge {
+		t.Errorf("ChallengePacked: got %s, want %s", ds.ChallengePacked, challenge)
 	}
 }
 
@@ -183,5 +183,25 @@ func TestParseCertChainRS4096StrictLength(t *testing.T) {
 	}
 	if _, err := ParseCertChainRS4096(make([]string, 38)); err == nil {
 		t.Error("expected error for 38 signals (need exactly 37)")
+	}
+}
+
+func TestParsePublicInputsUnpacksSessionMessage(t *testing.T) {
+	const message = "zkid-s:abcdefghijklmnopqrstuvwx"
+	appID, err := PackAppIDLE([]byte("e775f2805fb993e05a208dbff15d1c1"))
+	if err != nil {
+		t.Fatalf("pack app_id: %v", err)
+	}
+	packed, err := PackAppIDLE([]byte(message))
+	if err != nil {
+		t.Fatalf("pack session message: %v", err)
+	}
+	certChain := make([]string, 20)
+	parsed, err := ParsePublicInputsRS2048(certChain, []string{"0x1", "0x2", appID, packed})
+	if err != nil {
+		t.Fatalf("ParsePublicInputsRS2048: %v", err)
+	}
+	if parsed.Challenge != message {
+		t.Errorf("Challenge: got %q, want %q", parsed.Challenge, message)
 	}
 }

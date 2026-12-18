@@ -2,14 +2,16 @@ package httpapi
 
 import (
 	"encoding/json"
-	"math/big"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"testing"
 	"time"
 
 	"github.com/privacy-ethereum/go-zkid-verifier/challenge"
 )
+
+var sessionMessageRe = regexp.MustCompile(`^zkid-s:[A-Za-z0-9_-]{24}$`)
 
 func TestCreateChallenge(t *testing.T) {
 	mux, _ := setupServer(t, challenge.DefaultTTL)
@@ -24,12 +26,9 @@ func TestCreateChallenge(t *testing.T) {
 	if c.ExpiresAt.IsZero() {
 		t.Fatal("expires_at is zero")
 	}
-	// The challenge field is what binds the proof to this session.
-	if c.Challenge == "" {
-		t.Fatal("challenge is empty")
-	}
-	if _, ok := new(big.Int).SetString(c.Challenge, 10); !ok {
-		t.Fatalf("challenge is not a decimal field element: %q", c.Challenge)
+	// The card signs this message; the proof carries it back.
+	if !sessionMessageRe.MatchString(c.Challenge) {
+		t.Fatalf("challenge is not a session message: %q", c.Challenge)
 	}
 }
 

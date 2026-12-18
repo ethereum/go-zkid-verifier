@@ -78,8 +78,8 @@ type AppIDOutcome struct {
 	Observed string `json:"observed"`
 }
 
-// ChallengeOutcome reports whether the per-session challenge in the user-sig
-// proof matches the value the verifier issued for this challenge.
+// ChallengeOutcome reports whether the session message in the user-sig proof
+// matches the one the verifier issued.
 type ChallengeOutcome struct {
 	Match    bool   `json:"match"`
 	Expected string `json:"expected"`
@@ -151,16 +151,11 @@ func (v *Verifier) Verify(req Request) (*Result, error) {
 	return res, nil
 }
 
-// CheckChallenge compares the per-session challenge in the proof against the
-// value issued for this challenge (constant-time). Lives on Verifier so
-// the service layer can reuse it after the FFI verify completes.
+// CheckChallenge compares the session message in the proof against the one the
+// verifier issued (constant-time). Lives on Verifier so the service layer can
+// reuse it after the FFI verify completes.
 func (v *Verifier) CheckChallenge(parsed *verifier.ParsedInputs, expected string) *ChallengeOutcome {
-	// Normalise the proof's challenge signal (may be 0x-prefixed hex) to
-	// decimal before comparing with the decimal store key.
-	observed, err := verifier.NormalizeDecimal(parsed.Challenge)
-	if err != nil {
-		observed = parsed.Challenge
-	}
+	observed := parsed.Challenge
 	match := subtle.ConstantTimeCompare([]byte(observed), []byte(expected)) == 1
 	outcome := &ChallengeOutcome{
 		Match:    match,

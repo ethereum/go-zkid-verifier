@@ -13,10 +13,10 @@ crate-type = ["staticlib", "cdylib"]
 proof-e2e = ["openac-mobile-app"]
 
 [dependencies]
-ecdsa-spartan2 = { git = "https://github.com/ethereum/zkID.git", rev = "81b26d0c899ceb5e2435714c1b6804e2bc5e0c50" }
+ecdsa-spartan2 = { git = "https://github.com/ethereum/zkID.git", rev = "261ee5fdac038a77ca7e86d172e605815132989f" }
 ff = "0.13"
 subtle = "2"
-openac-mobile-app = { git = "https://github.com/ethereum/zkID.git", rev = "81b26d0c899ceb5e2435714c1b6804e2bc5e0c50", optional = true, default-features = false, features = [
+openac-mobile-app = { git = "https://github.com/ethereum/zkID.git", rev = "261ee5fdac038a77ca7e86d172e605815132989f", optional = true, default-features = false, features = [
     "mobile",
 ] }
 
@@ -30,5 +30,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"
 flate2 = "1"
+rsa = { version = "0.9", features = ["sha2"] }
+rand_chacha = "0.3"
+sha2 = "0.10"
 chrono = { version = "0.4", features = ["serde"] }
 tempfile = "3"
