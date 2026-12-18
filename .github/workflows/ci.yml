@@ -39,7 +39,7 @@ jobs:
       - name: Clone zkID (pinned for reproducible builds)
         run: |
           git clone https://github.com/privacy-ethereum/zkID.git zkID
-          cd zkID && git checkout RSA-X.509-Cert-v2.0.0
+          cd zkID && git fetch origin 261ee5fdac038a77ca7e86d172e605815132989f && git checkout 261ee5fdac038a77ca7e86d172e605815132989f
 
       - name: Stage circom artifacts from zkID release
         working-directory: zkID/wallet-unit-poc
@@ -47,7 +47,7 @@ jobs:
           mkdir -p circom/build/cpp
           cd circom/build/cpp
           for f in certChainRS2048.cpp certChainRS2048.dat userSigRS2048.cpp userSigRS2048.dat; do
-            curl -fL --retry 3 "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0/${f}.gz" -o "${f}.gz"
+            curl -fL --retry 3 "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/${f}.gz" -o "${f}.gz"
             gunzip -f "${f}.gz"
           done
 

@@ -18,8 +18,8 @@ service ZkIDVerifier {
 message CreateChallengeRequest {}
 
 message CreateChallengeResponse {
-  // Per-session challenge field element (decimal). Bound into the user-sig
-  // proof via a Semaphore-style dummy square; submitted back at /link-verify.
+  // Per-session message ("zkid-s:" and 24 base64url characters). The card
+  // signs it and the user-sig proof carries it as a public output.
   string challenge = 1;
   // Application's stable APP_ID, 62-char lowercase hex.
   string app_id = 2;
@@ -98,7 +98,7 @@ message AppIDOutcome {
 
 message ChallengeOutcome {
   bool match = 1;
-  // Decimal field-element strings (per-session challenge value).
+  // Session messages: the one issued and the one in the proof.
   string expected = 2;
   string observed = 3;
 }

@@ -1,8 +1,8 @@
 # go-zkid-verifier
 
-> Verifies proofs and verifying keys from the zkID [`RSA-X.509-Cert-v2.0.0`](https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-v2.0.0) release only: cert-chain proofs carry `currentTime` as a public input (20 values for RS2048, 37 for RS4096), user-sig proofs have 4. Proofs from earlier releases are rejected. `CURRENT_TIME_MAX_AGE` and `CURRENT_TIME_MAX_AHEAD` bound `currentTime` against the server clock; see the configuration table.
+> Verifies proofs and verifying keys from the zkID [`RSA-X.509-Cert-v3.0.0`](https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-v3.0.0) release only: cert-chain proofs carry `currentTime` as a public input (20 values for RS2048, 37 for RS4096), user-sig proofs have 4. Proofs from earlier releases are rejected. `CURRENT_TIME_MAX_AGE` and `CURRENT_TIME_MAX_AHEAD` bound `currentTime` against the server clock; see the configuration table.
 
-A Go server that issues challenges and verifies zero-knowledge proofs of Taiwan CDC card identity, over REST and gRPC. Proofs come from the [zkID](https://github.com/privacy-ethereum/zkID/tree/RSA-X.509-Cert-v2.0.0) circuits on top of [Spartan2](https://github.com/therealyingtong/Spartan2.git) with Hyrax commitments.
+A Go server that issues challenges and verifies zero-knowledge proofs of Taiwan CDC card identity, over REST and gRPC. Proofs come from the [zkID](https://github.com/privacy-ethereum/zkID/tree/RSA-X.509-Cert-v3.0.0) circuits on top of [Spartan2](https://github.com/therealyingtong/Spartan2.git) with Hyrax commitments.
 
 Every `/link-verify` call checks one cert-chain proof (RSA-2048 or RSA-4096) plus one user-signature proof (RSA-2048) and enforces six things server-side:
 
@@ -10,10 +10,10 @@ Every `/link-verify` call checks one cert-chain proof (RSA-2048 or RSA-4096) plu
 2. The `smt_root` public input matches the current revocation-list root for the issuer ([moica-revocation-smt](https://github.com/privacy-ethereum/moica-revocation-smt)).
 3. The `issuer_rsa_modulus` public input matches the RSA modulus of the published MOICA-G2 (RS2048) or MOICA-G3 (RS4096) certificate — i.e. the proof was actually signed by MOICA, not an impostor.
 4. The `app_id` reconstructed from user_sig public values matches the configured `APP_ID` env value (constant-time compare). The prover signs `APP_ID`; the resulting RSA signature derives the cardholder-bound `nullifier` inside the same circuit.
-5. The per-session `challenge` bound into the user-sig proof matches the value `/challenge` issued. The binding is a Semaphore-style dummy square (`challengeSquared <== challenge * challenge`) — see [PR#60 follow-on](https://github.com/zkmopro/zkID/pull/60). Stops replay of pre-generated proofs across sessions.
+5. The per-session `challenge` is the message `/challenge` issued. The card signs it, the user-sig circuit checks that signature against the same key as the `app_id` signature, and the message is a public output of the proof. Stops replay of pre-generated proofs across sessions.
 6. The `current_time` public input of the cert-chain proof (`YYMMDDHHMMSS`, UTC) lies within a window around the server clock: at most `CURRENT_TIME_MAX_AGE` in the past and `CURRENT_TIME_MAX_AHEAD` in the future. The circuit proves `notBefore <= current_time <= notAfter`; this check is what turns that into "the certificate is valid now". The check is always on; a large `CURRENT_TIME_MAX_AGE` weakens it.
 
-`APP_ID` is one 31-character lowercase hex string per relying party, set via env at server startup (e.g. `APP_ID=$(LC_ALL=C tr -dc '0-9a-f' </dev/urandom | head -c 31)`). `challenge` is per-session — a fresh 254-bit decimal field element issued by `/challenge`, bound into the user-sig proof by the prover, and extracted server-side from the proof's public inputs at `/link-verify`. The server looks up the challenge from the proof (normalising hex to decimal if needed) and consumes it on success.
+`APP_ID` is one 31-character lowercase hex string per relying party, set via env at server startup (e.g. `APP_ID=$(LC_ALL=C tr -dc '0-9a-f' </dev/urandom | head -c 31)`). `challenge` is per-session: a 31-byte session message, `zkid-s:` followed by 24 base64url characters encoding 18 random bytes ([SPEC.md, "Session message format"](https://github.com/privacy-ethereum/zkID/blob/RSA-X.509-Cert-v3.0.0/wallet-unit-poc/circom/SPEC.md#session-message-format)). The card signs both `APP_ID` and the message, so `APP_ID` must not start with `zkid-s:`; the server refuses to start if it does. At `/link-verify` the server reads the message from the proof, looks it up and consumes it on success.
 
 ## Quickstart
 
@@ -74,13 +74,13 @@ No request body — call as a bare `POST`. Success body (200):
 
 ```json
 {
-  "challenge": "<decimal field element>",
+  "challenge": "zkid-s:<24 base64url characters>",
   "app_id": "<31-char UTF-8 string>",
   "expires_at": "2026-04-29T12:34:56Z"
 }
 ```
 
-`challenge` is a fresh 254-bit decimal field element (32 random bytes, top 2 bits cleared, big-endian), with a 5-minute TTL. The prover folds it into the user-sig proof; the server later extracts it from the proof's public inputs to bind the proof to this session. `app_id` echoes the server's configured `APP_ID` env so the prover knows which bytes to sign.
+`challenge` is a fresh session message with a 5-minute TTL. The client has the card sign it (and `app_id`) and passes both signatures to the prover; the server later extracts the message from the proof's public outputs to bind the proof to this session. Clients should refuse to sign a `challenge` that is not in this format. `app_id` echoes the server's configured `APP_ID` env so the prover knows which bytes to sign. Custom `Store` implementations must issue challenges with `store.NewSessionMessage()`.
 
 ### `GET /challenge/{challenge}`
 
@@ -122,7 +122,7 @@ Success body (200):
     "pk_commit": "...",
     "nullifier": "...",
     "app_id": "<31-char UTF-8 string>",
-    "challenge": "<decimal>",
+    "challenge": "zkid-s:...",
     "issuer_rsa_modulus": ["...", "..."],
     "smt_root": "0x...",
     "current_time": "0x..."
@@ -130,7 +130,7 @@ Success body (200):
   "smt_root":       { "issuer": "g2", "match": true, "expected": "0x…", "observed": "0x…", "trust_source": "onchain",  "trusted_at": "…" },
   "issuer_modulus": { "issuer": "g2", "match": true, "expected_sha256": "0xc4c4…", "trust_source": "embedded", "trusted_at": "…" },
   "app_id":         { "match": true, "expected": "<APP_ID env>", "observed": "<proof app_id>" },
-  "challenge":      { "match": true, "expected": "<decimal>", "observed": "<decimal>" },
+  "challenge":      { "match": true, "expected": "zkid-s:...", "observed": "zkid-s:..." },
   "current_time":   { "match": true, "observed": "…", "earliest": "…", "latest": "…" }
 }
 ```

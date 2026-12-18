@@ -57,9 +57,10 @@ fn create_challenge_body_fields() {
     assert!(!body.expires_at.is_empty(), "expires_at must be non-empty");
 }
 
-// POST /challenge → challenge is a decimal string (254-bit field element).
+// POST /challenge → challenge is a 31-byte session message: `zkid-s:` and 24
+// base64url characters.
 #[test]
-fn create_challenge_is_decimal() {
+fn create_challenge_is_session_message() {
     let body: ChallengeResponse = client()
         .post(format!("{BASE_URL}/challenge"))
         .send()
@@ -67,12 +68,11 @@ fn create_challenge_is_decimal() {
         .json()
         .expect("parse ChallengeResponse JSON");
 
-    body.challenge
-        .parse::<u128>() // at least parseable as a big integer; use str check for digits
-        .ok(); // large values exceed u128 — just assert all chars are digits
+    let random = body.challenge.strip_prefix("zkid-s:");
     assert!(
-        body.challenge.chars().all(|c| c.is_ascii_digit()),
-        "challenge must be a decimal string, got: {}",
+        random.is_some_and(|r| r.len() == 24
+            && r.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')),
+        "challenge must be a session message, got: {}",
         body.challenge
     );
 }

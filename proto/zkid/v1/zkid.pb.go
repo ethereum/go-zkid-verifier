@@ -59,8 +59,8 @@ func (*CreateChallengeRequest) Descriptor() ([]byte, []int) {
 
 type CreateChallengeResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Per-session challenge field element (decimal). Bound into the user-sig
-	// proof via a Semaphore-style dummy square; submitted back at /link-verify.
+	// Per-session message ("zkid-s:" and 24 base64url characters). The card
+	// signs it and the user-sig proof carries it as a public output.
 	Challenge string `protobuf:"bytes,1,opt,name=challenge,proto3" json:"challenge,omitempty"`
 	// Application's stable APP_ID, 62-char lowercase hex.
 	AppId         string `protobuf:"bytes,2,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
@@ -648,7 +648,7 @@ func (x *AppIDOutcome) GetObserved() string {
 type ChallengeOutcome struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Match bool                   `protobuf:"varint,1,opt,name=match,proto3" json:"match,omitempty"`
-	// Decimal field-element strings (per-session challenge value).
+	// Session messages: the one issued and the one in the proof.
 	Expected      string `protobuf:"bytes,2,opt,name=expected,proto3" json:"expected,omitempty"`
 	Observed      string `protobuf:"bytes,3,opt,name=observed,proto3" json:"observed,omitempty"`
 	unknownFields protoimpl.UnknownFields

@@ -874,7 +874,7 @@ dependencies = [
 [[package]]
 name = "ecdsa-spartan2"
 version = "0.0.1"
-source = "git+https://github.com/ethereum/zkID.git?rev=81b26d0c899ceb5e2435714c1b6804e2bc5e0c50#81b26d0c899ceb5e2435714c1b6804e2bc5e0c50"
+source = "git+https://github.com/ethereum/zkID.git?rev=261ee5fdac038a77ca7e86d172e605815132989f#261ee5fdac038a77ca7e86d172e605815132989f"
 dependencies = [
  "anyhow",
  "base64",
@@ -1996,7 +1996,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "openac-mobile-app"
 version = "0.1.0"
-source = "git+https://github.com/ethereum/zkID.git?rev=81b26d0c899ceb5e2435714c1b6804e2bc5e0c50#81b26d0c899ceb5e2435714c1b6804e2bc5e0c50"
+source = "git+https://github.com/ethereum/zkID.git?rev=261ee5fdac038a77ca7e86d172e605815132989f#261ee5fdac038a77ca7e86d172e605815132989f"
 dependencies = [
  "anyhow",
  "bellpepper",
@@ -2613,6 +2613,7 @@ dependencies = [
  "pkcs1",
  "pkcs8",
  "rand_core 0.6.4",
+ "sha2",
  "signature",
  "spki",
  "subtle",
@@ -4367,9 +4368,12 @@ dependencies = [
  "ff",
  "flate2",
  "openac-mobile-app",
+ "rand_chacha 0.3.1",
  "reqwest",
+ "rsa",
  "serde",
  "serde_json",
+ "sha2",
  "subtle",
  "tempfile",
 ]
@@ -4377,7 +4381,7 @@ dependencies = [
 [[package]]
 name = "zkid-input-builder"
 version = "0.1.0"
-source = "git+https://github.com/ethereum/zkID.git?rev=81b26d0c899ceb5e2435714c1b6804e2bc5e0c50#81b26d0c899ceb5e2435714c1b6804e2bc5e0c50"
+source = "git+https://github.com/ethereum/zkID.git?rev=261ee5fdac038a77ca7e86d172e605815132989f#261ee5fdac038a77ca7e86d172e605815132989f"
 dependencies = [
  "base64",
  "der",

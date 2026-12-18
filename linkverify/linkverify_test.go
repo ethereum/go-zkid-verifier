@@ -81,7 +81,7 @@ func TestVerifyRS2048(t *testing.T) {
 	t.Logf("pk_commit:     %s", ds.PkCommit)
 	t.Logf("nullifier:     %s", ds.Nullifier)
 	t.Logf("app_id_packed: %s", ds.AppIDPacked)
-	t.Logf("challenge:     %s", ds.Challenge)
+	t.Logf("challenge:     %s", ds.ChallengePacked)
 }
 
 func TestVerifyRS4096(t *testing.T) {
@@ -281,11 +281,11 @@ func TestServiceChallenge_RealProof(t *testing.T) {
 	v := &Verifier{KeysDir: keysDir, Logger: smtroot.DefaultLogger{}, Now: fixtureNow}
 
 	t.Run("match", func(t *testing.T) {
-		key, err := verifier.NormalizeDecimal(parsed.Challenge)
-		if err != nil {
-			t.Fatalf("NormalizeDecimal: %v", err)
+		// The message the fixture card signed (zkID DEFAULT_CHALLENGE).
+		if want := "zkid-s:fixtureSessionMessage012"; parsed.Challenge != want {
+			t.Fatalf("session message: got %q, want %q", parsed.Challenge, want)
 		}
-		c := futureChallenge(key)
+		c := futureChallenge(parsed.Challenge)
 		fs := &fakeStore{byID: map[string]*store.Challenge{c.Challenge: c}}
 		res, err := NewService(v, fs).VerifyAndRecord(t.Context(), Request{
 			CertChainProof: ccProof, UserSigProof: usProof, ProofType: ProofTypeRS2048,
