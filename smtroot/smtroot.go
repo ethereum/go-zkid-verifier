@@ -1,5 +1,5 @@
 // Package smtroot fetches and caches trusted SMT revocation roots published by
-// privacy-ethereum/moica-revocation-smt, so link-verify can reject proofs carrying a
+// ethereum/moica-revocation-smt, so link-verify can reject proofs carrying a
 // stale or forged smt_root public input.
 package smtroot
 

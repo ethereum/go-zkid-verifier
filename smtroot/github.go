@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	DefaultGitHubRepo = "privacy-ethereum/moica-revocation-smt"
+	DefaultGitHubRepo = "ethereum/moica-revocation-smt"
 	// Upstream CI refreshes this tag twice a day.
 	DefaultGitHubTag = "snapshot-latest"
 )

@@ -16,13 +16,13 @@ mod proof_e2e {
 
     // Proving / verifying key download URLs.
     const CERT_CHAIN_RS4096_PROVING_KEY_URL: &str =
-        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/cert_chain_rs4096_proving.key.gz";
+        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/cert_chain_rs4096_proving.key.gz";
     const CERT_CHAIN_RS4096_VERIFYING_KEY_URL: &str =
-        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/cert_chain_rs4096_verifying.key.gz";
+        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/cert_chain_rs4096_verifying.key.gz";
     const USER_SIG_RS2048_PROVING_KEY_URL: &str =
-        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/user_sig_rs2048_proving.key.gz";
+        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/user_sig_rs2048_proving.key.gz";
     const USER_SIG_RS2048_VERIFYING_KEY_URL: &str =
-        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/user_sig_rs2048_verifying.key.gz";
+        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/user_sig_rs2048_verifying.key.gz";
 
     // Test fixtures, at the zkID commit pinned in Cargo.toml.
     const CARD_RESPONSE_URL: &str =

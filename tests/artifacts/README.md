@@ -1,6 +1,6 @@
 # Test fixtures
 
-`cc{2048,4096}_us2048/*.bin` are spartan2 proof binaries paired with the verifying keys auto-downloaded by `keymanager` from the [zkID `RSA-X.509-Cert-v3.0.0` release](https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-v3.0.0). Whenever the cert-chain or user-sig circuit changes the fixtures must be regenerated against the new keys, otherwise integration tests fail loudly with a public-input count mismatch.
+`cc{2048,4096}_us2048/*.bin` are spartan2 proof binaries paired with the verifying keys auto-downloaded by `keymanager` from the [zkID `RSA-X.509-Cert-v3.0.0` release](https://github.com/ethereum/zkID/releases/tag/RSA-X.509-Cert-v3.0.0). Whenever the cert-chain or user-sig circuit changes the fixtures must be regenerated against the new keys, otherwise integration tests fail loudly with a public-input count mismatch.
 
 The proofs were generated with `currentTime = 261114155959` (the input builder's default). The integration tests pin the verifier clock to 2026-11-14 12:00 UTC to match.
 
@@ -8,7 +8,7 @@ The proofs were generated with `currentTime = 261114155959` (the input builder's
 
 ```bash
 # 1. Make sure circom + node + yarn + cargo are installed.
-git clone https://github.com/privacy-ethereum/zkID.git ../../zkID
+git clone https://github.com/ethereum/zkID.git ../../zkID
 git -C ../../zkID checkout RSA-X.509-Cert-v3.0.0
 
 # 2. Recompile the circuits (writes R1CS + wasm + cpp under wallet-unit-poc/circom/build/).
@@ -50,4 +50,4 @@ rm -rf ../../../go-zkid-verifier/keys/
 # Keys auto-download from the zkID `RSA-X.509-Cert-v3.0.0` release on next `make serve` / test run.
 ```
 
-The verifying keys at `https://github.com/privacy-ethereum/zkID/releases/tag/RSA-X.509-Cert-v3.0.0` are fixed for the tag. A new circuit means a new tag: regenerate the fixtures, then bump the tag and the hashes in `keymanager/keymanager.go` together.
+The verifying keys at `https://github.com/ethereum/zkID/releases/tag/RSA-X.509-Cert-v3.0.0` are fixed for the tag. A new circuit means a new tag: regenerate the fixtures, then bump the tag and the hashes in `keymanager/keymanager.go` together.
