@@ -14,19 +14,19 @@ mod proof_e2e {
 
     // Proving / verifying key download URLs.
     const CERT_CHAIN_RS4096_PROVING_KEY_URL: &str =
-        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-latest/cert_chain_rs4096_proving.key.gz";
+        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0/cert_chain_rs4096_proving.key.gz";
     const CERT_CHAIN_RS4096_VERIFYING_KEY_URL: &str =
-        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-latest/cert_chain_rs4096_verifying.key.gz";
+        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0/cert_chain_rs4096_verifying.key.gz";
     const USER_SIG_RS2048_PROVING_KEY_URL: &str =
-        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-latest/user_sig_rs2048_proving.key.gz";
+        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0/user_sig_rs2048_proving.key.gz";
     const USER_SIG_RS2048_VERIFYING_KEY_URL: &str =
-        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-latest/user_sig_rs2048_verifying.key.gz";
+        "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0/user_sig_rs2048_verifying.key.gz";
 
     // Test fixture URLs.
     const FAKE_CERT_RESPONSE_URL: &str =
-        "https://raw.githubusercontent.com/privacy-ethereum/zkID/RSA-X.509-Cert/wallet-unit-poc/ecdsa-spartan2/tests/testdata/rs4096_response_sign.json";
+        "https://raw.githubusercontent.com/privacy-ethereum/zkID/RSA-X.509-Cert-v2.0.0/wallet-unit-poc/ecdsa-spartan2/tests/testdata/rs4096_response_sign.json";
     const FAKE_ISSUER_CERT_URL: &str =
-        "https://raw.githubusercontent.com/privacy-ethereum/zkID/RSA-X.509-Cert/wallet-unit-poc/ecdsa-spartan2/tests/testdata/test_ca_rs4096.der";
+        "https://raw.githubusercontent.com/privacy-ethereum/zkID/RSA-X.509-Cert-v2.0.0/wallet-unit-poc/ecdsa-spartan2/tests/testdata/test_ca_rs4096.der";
     const REAL_TW_FIDO_SIGN_RESPONSE_PATH: &str = "tests/data/tw_fido_sign_response.json";
     const REAL_TW_FIDO_SIGN_RESPONSE_WRONG_APP_ID_PATH: &str =
         "tests/data/tw_fido_sign_response_wrong_app_id.json";
@@ -139,15 +139,30 @@ mod proof_e2e {
         assert!(raw.contains(expected_fragment), "expected {expected_fragment:?} in body: {raw}");
     }
 
+    // Retries when GitHub returns an error or a body that is not gzip.
     fn download_and_gunzip(url: &str, dest: &std::path::Path) {
-        let bytes = reqwest::blocking::get(url)
-            .unwrap_or_else(|e| panic!("GET {url} failed: {e}"))
-            .bytes()
-            .unwrap_or_else(|e| panic!("reading {url}: {e}"));
-        let mut decoder = flate2::read::GzDecoder::new(bytes.as_ref());
-        let mut file = std::fs::File::create(dest)
-            .unwrap_or_else(|e| panic!("create {}: {e}", dest.display()));
-        std::io::copy(&mut decoder, &mut file).unwrap_or_else(|e| panic!("decompress {url}: {e}"));
+        let mut last = String::new();
+        for attempt in 1..=3u64 {
+            match reqwest::blocking::get(url)
+                .and_then(|r| r.error_for_status())
+                .and_then(|r| r.bytes())
+            {
+                Ok(bytes) if bytes.starts_with(&[0x1f, 0x8b]) => {
+                    let mut decoder = flate2::read::GzDecoder::new(bytes.as_ref());
+                    let mut file = std::fs::File::create(dest)
+                        .unwrap_or_else(|e| panic!("create {}: {e}", dest.display()));
+                    std::io::copy(&mut decoder, &mut file)
+                        .unwrap_or_else(|e| panic!("decompress {url}: {e}"));
+                    return;
+                }
+                Ok(bytes) => {
+                    last = format!("not gzip: {:?}", String::from_utf8_lossy(&bytes[..bytes.len().min(200)]))
+                }
+                Err(e) => last = e.to_string(),
+            }
+            std::thread::sleep(Duration::from_secs(5 * attempt));
+        }
+        panic!("GET {url} failed after 3 attempts: {last}");
     }
 
     // ── ProofRequest builder ─────────────────────────────────────────────────────

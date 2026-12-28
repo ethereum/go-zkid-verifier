@@ -115,12 +115,13 @@ func repeat(s string, n int) string {
 }
 
 func TestParseCertChainRS2048(t *testing.T) {
-	signals := make([]string, 19)
+	signals := make([]string, 20)
 	signals[0] = "0xpk"
 	for i := 1; i < 18; i++ {
 		signals[i] = "0xlimb"
 	}
 	signals[18] = "0xroot"
+	signals[19] = "0xtime"
 
 	cc, err := ParseCertChainRS2048(signals)
 	if err != nil {
@@ -135,24 +136,28 @@ func TestParseCertChainRS2048(t *testing.T) {
 	if cc.SmtRoot != "0xroot" {
 		t.Errorf("SmtRoot: got %q", cc.SmtRoot)
 	}
+	if cc.CurrentTime != "0xtime" {
+		t.Errorf("CurrentTime: got %q", cc.CurrentTime)
+	}
 }
 
 func TestParseCertChainRS2048StrictLength(t *testing.T) {
-	if _, err := ParseCertChainRS2048(make([]string, 18)); err == nil {
-		t.Error("expected error for 18 signals (need exactly 19)")
+	if _, err := ParseCertChainRS2048(make([]string, 19)); err == nil {
+		t.Error("expected error for 19 signals (need exactly 20)")
 	}
-	if _, err := ParseCertChainRS2048(make([]string, 20)); err == nil {
-		t.Error("expected error for 20 signals (need exactly 19)")
+	if _, err := ParseCertChainRS2048(make([]string, 21)); err == nil {
+		t.Error("expected error for 21 signals (need exactly 20)")
 	}
 }
 
 func TestParseCertChainRS4096(t *testing.T) {
-	signals := make([]string, 36)
+	signals := make([]string, 37)
 	signals[0] = "0xpk"
 	for i := 1; i < 35; i++ {
 		signals[i] = "0xlimb"
 	}
 	signals[35] = "0xroot"
+	signals[36] = "0xtime"
 
 	cc, err := ParseCertChainRS4096(signals)
 	if err != nil {
@@ -167,13 +172,16 @@ func TestParseCertChainRS4096(t *testing.T) {
 	if cc.SmtRoot != "0xroot" {
 		t.Errorf("SmtRoot: got %q", cc.SmtRoot)
 	}
+	if cc.CurrentTime != "0xtime" {
+		t.Errorf("CurrentTime: got %q", cc.CurrentTime)
+	}
 }
 
 func TestParseCertChainRS4096StrictLength(t *testing.T) {
-	if _, err := ParseCertChainRS4096(make([]string, 35)); err == nil {
-		t.Error("expected error for 35 signals (need exactly 36)")
+	if _, err := ParseCertChainRS4096(make([]string, 36)); err == nil {
+		t.Error("expected error for 36 signals (need exactly 37)")
 	}
-	if _, err := ParseCertChainRS4096(make([]string, 37)); err == nil {
-		t.Error("expected error for 37 signals (need exactly 36)")
+	if _, err := ParseCertChainRS4096(make([]string, 38)); err == nil {
+		t.Error("expected error for 38 signals (need exactly 37)")
 	}
 }

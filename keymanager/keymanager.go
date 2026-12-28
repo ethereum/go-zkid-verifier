@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const releaseURL = "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-latest"
+const releaseURL = "https://github.com/privacy-ethereum/zkID/releases/download/RSA-X.509-Cert-v2.0.0"
 
 // maxKeySize caps decompressed input as a gzip-bomb defense.
 const maxKeySize = 2 * 1024 * 1024 * 1024
@@ -32,14 +32,11 @@ var RequiredKeys = []string{
 	"user_sig_rs2048_verifying.key",
 }
 
-// expectedSHA256 pins each key's hex SHA-256. Empty string disables verification
-// for that key. releaseURL is a moving "latest" tag; when upstream rotates keys,
-// these hashes must be bumped in the same commit, and deployed caches must be
-// cleared (or rely on the verifyFile mismatch path) to pick up the new release.
+// SHA-256 of each verifying key in the v2.0.0 release.
 var expectedSHA256 = map[string]string{
-	"cert_chain_rs2048_verifying.key": "158fbb3f86d0b767060f3890d3903710fccc9798f360baba584829c969bba00b",
-	"cert_chain_rs4096_verifying.key": "498dc13211a4311900fcbf1df029be109880905d08c4ab271a2f795f4fa1da7c",
-	"user_sig_rs2048_verifying.key":   "d85d0738827dcdfe13dc5fbf0ce8cddab5cbef3d55e6bf02c9c749190bdc3091",
+	"cert_chain_rs2048_verifying.key": "13fffbc42790b629cafcd0089a19367cad293435819c03735161085403e0cf9a",
+	"cert_chain_rs4096_verifying.key": "1eb2a079c61c13359112312ca88e7720255702805a8d046586e8360772a7bfe5",
+	"user_sig_rs2048_verifying.key":   "0f985f2a9864a85b1806c9a8147cd3dc439b71667038c7623c15e8eec5843105",
 }
 
 var httpClient = &http.Client{Timeout: 10 * time.Minute}

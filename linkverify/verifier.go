@@ -3,6 +3,7 @@ package linkverify
 import (
 	"crypto/subtle"
 	"fmt"
+	"math/big"
 	"time"
 
 	"github.com/privacy-ethereum/go-zkid-verifier/issuercert"
@@ -10,12 +11,24 @@ import (
 	"github.com/privacy-ethereum/go-zkid-verifier/verifier"
 )
 
+// Default window around the verifier clock for the proof's currentTime.
+// MaxAge lets a recently expired certificate pass; MaxAhead lets one pass before its notBefore.
+const (
+	DefaultCurrentTimeMaxAge   = 10 * time.Minute
+	DefaultCurrentTimeMaxAhead = 24 * time.Hour
+)
+
 type Verifier struct {
-	KeysDir             string
-	SmtRoot             *smtroot.Provider
-	IssuerCert          *issuercert.Provider
+	KeysDir       string
+	SmtRoot       *smtroot.Provider
+	IssuerCert    *issuercert.Provider
 	ExpectedAppID string // 31-char UTF-8 string; compared constant-time against parsed proof
-	Logger              smtroot.Logger
+	Logger        smtroot.Logger
+
+	// The currentTime check always runs; zero values select the defaults.
+	CurrentTimeMaxAge   time.Duration
+	CurrentTimeMaxAhead time.Duration
+	Now                 func() time.Time // nil → time.Now
 }
 
 // Result holds everything the handler needs to respond.
@@ -28,6 +41,15 @@ type Result struct {
 	IssuerModulus *IssuerModulusOutcome
 	AppID         *AppIDOutcome
 	Challenge     *ChallengeOutcome
+	CurrentTime   *CurrentTimeOutcome
+}
+
+// CurrentTimeOutcome reports whether the proof's currentTime is inside [Earliest, Latest].
+type CurrentTimeOutcome struct {
+	Match    bool      `json:"match"`
+	Observed string    `json:"observed"` // decimal YYMMDDHHMMSS, UTC
+	Earliest time.Time `json:"earliest"`
+	Latest   time.Time `json:"latest"`
 }
 
 // SmtRootOutcome is the outcome of the proof-vs-trusted-root comparison.
@@ -84,13 +106,23 @@ func (v *Verifier) Verify(req Request) (*Result, error) {
 
 	res := &Result{Verified: true, Signals: signals, Parsed: parsed}
 
+	ctOutcome, err := v.checkCurrentTime(parsed)
+	if err != nil {
+		return nil, err
+	}
+	res.CurrentTime = ctOutcome
+	if !ctOutcome.Match {
+		res.Verified = false
+		res.Reason = ReasonCurrentTimeOutOfRange
+	}
+
 	if v.SmtRoot != nil {
 		outcome, err := checkSmtRoot(req.ProofType, parsed, v.SmtRoot, v.Logger)
 		if err != nil {
 			return nil, err
 		}
 		res.SmtRoot = outcome
-		if !outcome.Match {
+		if !outcome.Match && res.Reason == "" {
 			res.Verified = false
 			res.Reason = ReasonSmtRootMismatch
 		}
@@ -145,6 +177,56 @@ func (v *Verifier) CheckChallenge(parsed *verifier.ParsedInputs, expected string
 		"match", outcome.Match,
 	)
 	return outcome
+}
+
+func (v *Verifier) checkCurrentTime(parsed *verifier.ParsedInputs) (*CurrentTimeOutcome, error) {
+	dec, err := verifier.NormalizeDecimal(parsed.CurrentTime)
+	if err != nil {
+		return nil, fmt.Errorf("parse proof current_time: %w", err)
+	}
+	observed, ok := new(big.Int).SetString(dec, 10)
+	if !ok {
+		return nil, fmt.Errorf("parse proof current_time: %q is not a number", parsed.CurrentTime)
+	}
+	now := time.Now
+	if v.Now != nil {
+		now = v.Now
+	}
+	maxAge, maxAhead := v.CurrentTimeMaxAge, v.CurrentTimeMaxAhead
+	if maxAge <= 0 {
+		maxAge = DefaultCurrentTimeMaxAge
+	}
+	if maxAhead <= 0 {
+		maxAhead = DefaultCurrentTimeMaxAhead
+	}
+	t := now().UTC()
+	outcome := &CurrentTimeOutcome{
+		Observed: observed.String(),
+		Earliest: t.Add(-maxAge),
+		Latest:   t.Add(maxAhead),
+	}
+	outcome.Match = observed.Cmp(yymmddhhmmss(outcome.Earliest)) >= 0 &&
+		observed.Cmp(yymmddhhmmss(outcome.Latest)) <= 0
+	level, event := "info", "current_time_check"
+	if !outcome.Match {
+		level, event = "warn", "current_time_out_of_range"
+	}
+	if v.Logger != nil {
+		v.Logger.Event(level, event,
+			"observed", outcome.Observed,
+			"earliest", outcome.Earliest.Format(time.RFC3339),
+			"latest", outcome.Latest.Format(time.RFC3339),
+			"match", outcome.Match,
+		)
+	}
+	return outcome, nil
+}
+
+// yymmddhhmmss formats t like the circuit's currentTime; as integers these
+// sort the same way as the times they name, for years 2000 to 2099.
+func yymmddhhmmss(t time.Time) *big.Int {
+	n, _ := new(big.Int).SetString(t.UTC().Format("060102150405"), 10)
+	return n
 }
 
 func checkSmtRoot(pt ProofType, parsed *verifier.ParsedInputs, provider *smtroot.Provider, logger smtroot.Logger) (*SmtRootOutcome, error) {

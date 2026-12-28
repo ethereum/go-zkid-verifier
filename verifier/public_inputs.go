@@ -8,15 +8,16 @@ import (
 
 const AppIDLen = 31
 
-// cert_chain RS2048 layout: [pk_commit, issuer_modulus[17], smt_root].
+// cert_chain RS2048 layout: [pk_commit, issuer_modulus[17], smt_root, current_time].
 type CertChainRS2048PublicInputs struct {
 	PkCommit         string
 	IssuerRSAModulus []string
 	SmtRoot          string
+	CurrentTime      string
 }
 
 func ParseCertChainRS2048(signals []string) (*CertChainRS2048PublicInputs, error) {
-	const required = 19
+	const required = 20
 	if len(signals) != required {
 		return nil, fmt.Errorf("cert_chain RS2048 requires exactly %d public inputs, got %d", required, len(signals))
 	}
@@ -24,18 +25,20 @@ func ParseCertChainRS2048(signals []string) (*CertChainRS2048PublicInputs, error
 		PkCommit:         signals[0],
 		IssuerRSAModulus: signals[1:18],
 		SmtRoot:          signals[18],
+		CurrentTime:      signals[19],
 	}, nil
 }
 
-// cert_chain RS4096 layout: [pk_commit, issuer_modulus[34], smt_root].
+// cert_chain RS4096 layout: [pk_commit, issuer_modulus[34], smt_root, current_time].
 type CertChainRS4096PublicInputs struct {
 	PkCommit         string
 	IssuerRSAModulus []string
 	SmtRoot          string
+	CurrentTime      string
 }
 
 func ParseCertChainRS4096(signals []string) (*CertChainRS4096PublicInputs, error) {
-	const required = 36
+	const required = 37
 	if len(signals) != required {
 		return nil, fmt.Errorf("cert_chain RS4096 requires exactly %d public inputs, got %d", required, len(signals))
 	}
@@ -43,6 +46,7 @@ func ParseCertChainRS4096(signals []string) (*CertChainRS4096PublicInputs, error
 		PkCommit:         signals[0],
 		IssuerRSAModulus: signals[1:35],
 		SmtRoot:          signals[35],
+		CurrentTime:      signals[36],
 	}, nil
 }
 
@@ -139,6 +143,7 @@ type ParsedInputs struct {
 	Challenge        string   `json:"challenge"`
 	IssuerRSAModulus []string `json:"issuer_rsa_modulus"`
 	SmtRoot          string   `json:"smt_root"`
+	CurrentTime      string   `json:"current_time"`
 }
 
 func ParsePublicInputsRS2048(certChain, userSig []string) (*ParsedInputs, error) {
@@ -162,6 +167,7 @@ func ParsePublicInputsRS2048(certChain, userSig []string) (*ParsedInputs, error)
 		Challenge:        ds.Challenge,
 		IssuerRSAModulus: cc.IssuerRSAModulus,
 		SmtRoot:          cc.SmtRoot,
+		CurrentTime:      cc.CurrentTime,
 	}, nil
 }
 
@@ -186,6 +192,7 @@ func ParsePublicInputsRS4096(certChain, userSig []string) (*ParsedInputs, error)
 		Challenge:        ds.Challenge,
 		IssuerRSAModulus: cc.IssuerRSAModulus,
 		SmtRoot:          cc.SmtRoot,
+		CurrentTime:      cc.CurrentTime,
 	}, nil
 }
 
