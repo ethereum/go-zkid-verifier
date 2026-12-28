@@ -874,7 +874,7 @@ dependencies = [
 [[package]]
 name = "ecdsa-spartan2"
 version = "0.0.1"
-source = "git+https://github.com/ethereum/zkID.git?rev=261ee5fdac038a77ca7e86d172e605815132989f#261ee5fdac038a77ca7e86d172e605815132989f"
+source = "git+https://github.com/ethereum/zkID.git?rev=e48bfbcfe2f64d06c0ad4eff2fb2bee2ab372ae1#e48bfbcfe2f64d06c0ad4eff2fb2bee2ab372ae1"
 dependencies = [
  "anyhow",
  "base64",
@@ -1996,7 +1996,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "openac-mobile-app"
 version = "0.1.0"
-source = "git+https://github.com/ethereum/zkID.git?rev=261ee5fdac038a77ca7e86d172e605815132989f#261ee5fdac038a77ca7e86d172e605815132989f"
+source = "git+https://github.com/ethereum/zkID.git?rev=e48bfbcfe2f64d06c0ad4eff2fb2bee2ab372ae1#e48bfbcfe2f64d06c0ad4eff2fb2bee2ab372ae1"
 dependencies = [
  "anyhow",
  "bellpepper",
@@ -4381,7 +4381,7 @@ dependencies = [
 [[package]]
 name = "zkid-input-builder"
 version = "0.1.0"
-source = "git+https://github.com/ethereum/zkID.git?rev=261ee5fdac038a77ca7e86d172e605815132989f#261ee5fdac038a77ca7e86d172e605815132989f"
+source = "git+https://github.com/ethereum/zkID.git?rev=e48bfbcfe2f64d06c0ad4eff2fb2bee2ab372ae1#e48bfbcfe2f64d06c0ad4eff2fb2bee2ab372ae1"
 dependencies = [
  "base64",
  "der",

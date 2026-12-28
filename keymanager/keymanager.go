@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-const releaseURL = "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0"
+const releaseURL = "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v2.1.0"
 
 // maxKeySize caps decompressed input as a gzip-bomb defense.
 const maxKeySize = 2 * 1024 * 1024 * 1024
@@ -32,7 +32,7 @@ var RequiredKeys = []string{
 	"user_sig_rs2048_verifying.key",
 }
 
-// SHA-256 of each verifying key in the v3.0.0 release. The cert-chain keys are
+// SHA-256 of each verifying key in the v2.1.0 release. The cert-chain keys are
 // the same as in v2.0.0; only the user-sig circuit changed.
 var expectedSHA256 = map[string]string{
 	"cert_chain_rs2048_verifying.key": "13fffbc42790b629cafcd0089a19367cad293435819c03735161085403e0cf9a",

@@ -16,19 +16,19 @@ mod proof_e2e {
 
     // Proving / verifying key download URLs.
     const CERT_CHAIN_RS4096_PROVING_KEY_URL: &str =
-        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/cert_chain_rs4096_proving.key.gz";
+        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v2.1.0/cert_chain_rs4096_proving.key.gz";
     const CERT_CHAIN_RS4096_VERIFYING_KEY_URL: &str =
-        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/cert_chain_rs4096_verifying.key.gz";
+        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v2.1.0/cert_chain_rs4096_verifying.key.gz";
     const USER_SIG_RS2048_PROVING_KEY_URL: &str =
-        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/user_sig_rs2048_proving.key.gz";
+        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v2.1.0/user_sig_rs2048_proving.key.gz";
     const USER_SIG_RS2048_VERIFYING_KEY_URL: &str =
-        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v3.0.0/user_sig_rs2048_verifying.key.gz";
+        "https://github.com/ethereum/zkID/releases/download/RSA-X.509-Cert-v2.1.0/user_sig_rs2048_verifying.key.gz";
 
-    // Test fixtures, at the zkID commit pinned in Cargo.toml.
+    // Test fixtures, at the zkID tag pinned in Cargo.toml.
     const CARD_RESPONSE_URL: &str =
-        "https://raw.githubusercontent.com/ethereum/zkID/261ee5fdac038a77ca7e86d172e605815132989f/wallet-unit-poc/ecdsa-spartan2/tests/testdata/rs4096_response_sign.json";
+        "https://raw.githubusercontent.com/ethereum/zkID/RSA-X.509-Cert-v2.1.0/wallet-unit-poc/ecdsa-spartan2/tests/testdata/rs4096_response_sign.json";
     const ISSUER_CERT_URL: &str =
-        "https://raw.githubusercontent.com/ethereum/zkID/261ee5fdac038a77ca7e86d172e605815132989f/wallet-unit-poc/ecdsa-spartan2/tests/testdata/test_ca_rs4096.der";
+        "https://raw.githubusercontent.com/ethereum/zkID/RSA-X.509-Cert-v2.1.0/wallet-unit-poc/ecdsa-spartan2/tests/testdata/test_ca_rs4096.der";
     // Seed of the test card's key, as in zkID's examples/generate_fixtures.rs.
     const CARD_KEY_SEED: [u8; 32] = *b"zkID_test_fixtures_seed_v1\0\0\0\0\0\x05";
 

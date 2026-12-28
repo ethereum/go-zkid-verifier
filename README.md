@@ -1,8 +1,8 @@
 # go-zkid-verifier
 
-> Verifies proofs and verifying keys from the zkID [`RSA-X.509-Cert-v3.0.0`](https://github.com/ethereum/zkID/releases/tag/RSA-X.509-Cert-v3.0.0) release only: cert-chain proofs carry `currentTime` as a public input (20 values for RS2048, 37 for RS4096), user-sig proofs have 4. Proofs from earlier releases are rejected. `CURRENT_TIME_MAX_AGE` and `CURRENT_TIME_MAX_AHEAD` bound `currentTime` against the server clock; see the configuration table.
+> Verifies proofs and verifying keys from the zkID [`RSA-X.509-Cert-v2.1.0`](https://github.com/ethereum/zkID/releases/tag/RSA-X.509-Cert-v2.1.0) release only: cert-chain proofs carry `currentTime` as a public input (20 values for RS2048, 37 for RS4096), user-sig proofs have 4. Proofs from earlier releases are rejected. `CURRENT_TIME_MAX_AGE` and `CURRENT_TIME_MAX_AHEAD` bound `currentTime` against the server clock; see the configuration table.
 
-A Go server that issues challenges and verifies zero-knowledge proofs of Taiwan CDC card identity, over REST and gRPC. Proofs come from the [zkID](https://github.com/ethereum/zkID/tree/RSA-X.509-Cert-v3.0.0) circuits on top of [Spartan2](https://github.com/therealyingtong/Spartan2.git) with Hyrax commitments.
+A Go server that issues challenges and verifies zero-knowledge proofs of Taiwan CDC card identity, over REST and gRPC. Proofs come from the [zkID](https://github.com/ethereum/zkID/tree/RSA-X.509-Cert-v2.1.0) circuits on top of [Spartan2](https://github.com/therealyingtong/Spartan2.git) with Hyrax commitments.
 
 Every `/link-verify` call checks one cert-chain proof (RSA-2048 or RSA-4096) plus one user-signature proof (RSA-2048) and enforces six things server-side:
 
@@ -13,7 +13,7 @@ Every `/link-verify` call checks one cert-chain proof (RSA-2048 or RSA-4096) plu
 5. The per-session `challenge` is the message `/challenge` issued. The card signs it, the user-sig circuit checks that signature against the same key as the `app_id` signature, and the message is a public output of the proof. Stops replay of pre-generated proofs across sessions.
 6. The `current_time` public input of the cert-chain proof (`YYMMDDHHMMSS`, UTC) lies within a window around the server clock: at most `CURRENT_TIME_MAX_AGE` in the past and `CURRENT_TIME_MAX_AHEAD` in the future. The circuit proves `notBefore <= current_time <= notAfter`; this check is what turns that into "the certificate is valid now". The check is always on; a large `CURRENT_TIME_MAX_AGE` weakens it.
 
-`APP_ID` is one 31-character lowercase hex string per relying party, set via env at server startup (e.g. `APP_ID=$(LC_ALL=C tr -dc '0-9a-f' </dev/urandom | head -c 31)`). `challenge` is per-session: a 31-byte session message, `zkid-s:` followed by 24 base64url characters encoding 18 random bytes ([SPEC.md, "Session message format"](https://github.com/ethereum/zkID/blob/RSA-X.509-Cert-v3.0.0/wallet-unit-poc/circom/SPEC.md#session-message-format)). The card signs both `APP_ID` and the message, so `APP_ID` must not start with `zkid-s:`; the server refuses to start if it does. At `/link-verify` the server reads the message from the proof, looks it up and consumes it on success.
+`APP_ID` is one 31-character lowercase hex string per relying party, set via env at server startup (e.g. `APP_ID=$(LC_ALL=C tr -dc '0-9a-f' </dev/urandom | head -c 31)`). `challenge` is per-session: a 31-byte session message, `zkid-s:` followed by 24 base64url characters encoding 18 random bytes ([SPEC.md, "Session message format"](https://github.com/ethereum/zkID/blob/RSA-X.509-Cert-v2.1.0/wallet-unit-poc/circom/SPEC.md#session-message-format)). The card signs both `APP_ID` and the message, so `APP_ID` must not start with `zkid-s:`; the server refuses to start if it does. At `/link-verify` the server reads the message from the proof, looks it up and consumes it on success.
 
 ## Quickstart
 
