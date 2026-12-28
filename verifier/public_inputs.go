@@ -50,16 +50,14 @@ func ParseCertChainRS4096(signals []string) (*CertChainRS4096PublicInputs, error
 	}, nil
 }
 
-// user_sig layout: [pk_commit, nullifier, app_id_packed, challenge].
-// `app_id_packed` is the 31 leading bytes of `tbs` packed little-endian into one
-// field element (matches the circuit's `tbs[0..31]` recovery). `challenge` is
-// the verifier-issued per-session field element bound by a Semaphore-style
-// dummy square.
+// user_sig layout: [pk_commit, nullifier, app_id_packed, challenge_packed].
+// Each packed value is a 31-byte message the card signed (the app_id, then the
+// session message) packed little-endian into one field element.
 type UserSigPublicInputs struct {
-	PkCommit    string
-	Nullifier   string
-	AppIDPacked string
-	Challenge   string
+	PkCommit        string
+	Nullifier       string
+	AppIDPacked     string
+	ChallengePacked string
 }
 
 const ExpectedUserSigSignals = 4
@@ -69,10 +67,10 @@ func ParseUserSig(signals []string) (*UserSigPublicInputs, error) {
 		return nil, fmt.Errorf("user_sig requires exactly %d public inputs, got %d", ExpectedUserSigSignals, len(signals))
 	}
 	return &UserSigPublicInputs{
-		PkCommit:    signals[0],
-		Nullifier:   signals[1],
-		AppIDPacked: signals[2],
-		Challenge:   signals[3],
+		PkCommit:        signals[0],
+		Nullifier:       signals[1],
+		AppIDPacked:     signals[2],
+		ChallengePacked: signals[3],
 	}, nil
 }
 
@@ -90,10 +88,9 @@ func NormalizeDecimal(s string) (string, error) {
 	return n.String(), nil
 }
 
-// PackAppIDLE encodes 31 bytes as a little-endian field-element decimal
-// string, matching the circuit's `tbs[i] * 256^i` packing. NOTE: the
-// per-session `challenge` value uses big-endian (see store.CreateChallenge);
-// these two encodings are deliberately different.
+// PackAppIDLE encodes a 31-byte signed message (app_id or session message) as a
+// little-endian field-element decimal string, matching the circuit's
+// `byte[i] * 256^i` packing.
 func PackAppIDLE(b []byte) (string, error) {
 	if len(b) != AppIDLen {
 		return "", fmt.Errorf("app_id must be %d bytes, got %d", AppIDLen, len(b))
@@ -140,7 +137,8 @@ type ParsedInputs struct {
 	Nullifier        string   `json:"nullifier"`
 	AppID            string   `json:"app_id"`
 	AppIDPacked      string   `json:"app_id_packed"`
-	Challenge        string   `json:"challenge"`
+	Challenge        string   `json:"challenge"` // the session message
+	ChallengePacked  string   `json:"challenge_packed"`
 	IssuerRSAModulus []string `json:"issuer_rsa_modulus"`
 	SmtRoot          string   `json:"smt_root"`
 	CurrentTime      string   `json:"current_time"`
@@ -159,12 +157,17 @@ func ParsePublicInputsRS2048(certChain, userSig []string) (*ParsedInputs, error)
 	if err != nil {
 		return nil, fmt.Errorf("user_sig: %w", err)
 	}
+	challenge, err := UnpackAppID(ds.ChallengePacked)
+	if err != nil {
+		return nil, fmt.Errorf("user_sig session message: %w", err)
+	}
 	return &ParsedInputs{
 		PkCommit:         cc.PkCommit,
 		Nullifier:        ds.Nullifier,
 		AppID:            appID,
 		AppIDPacked:      ds.AppIDPacked,
-		Challenge:        ds.Challenge,
+		Challenge:        challenge,
+		ChallengePacked:  ds.ChallengePacked,
 		IssuerRSAModulus: cc.IssuerRSAModulus,
 		SmtRoot:          cc.SmtRoot,
 		CurrentTime:      cc.CurrentTime,
@@ -184,12 +187,17 @@ func ParsePublicInputsRS4096(certChain, userSig []string) (*ParsedInputs, error)
 	if err != nil {
 		return nil, fmt.Errorf("user_sig: %w", err)
 	}
+	challenge, err := UnpackAppID(ds.ChallengePacked)
+	if err != nil {
+		return nil, fmt.Errorf("user_sig session message: %w", err)
+	}
 	return &ParsedInputs{
 		PkCommit:         cc.PkCommit,
 		Nullifier:        ds.Nullifier,
 		AppID:            appID,
 		AppIDPacked:      ds.AppIDPacked,
-		Challenge:        ds.Challenge,
+		Challenge:        challenge,
+		ChallengePacked:  ds.ChallengePacked,
 		IssuerRSAModulus: cc.IssuerRSAModulus,
 		SmtRoot:          cc.SmtRoot,
 		CurrentTime:      cc.CurrentTime,
