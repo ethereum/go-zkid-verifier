@@ -20,7 +20,7 @@ import (
 )
 
 // PublicSignals holds the raw field-element outputs from both ZK circuits,
-// serialized as 0x-prefixed little-endian hex strings.
+// serialized as 0x-prefixed big-endian hex strings.
 type PublicSignals struct {
 	CertChain []string `json:"cert_chain"`
 	UserSig []string `json:"user_sig"`
